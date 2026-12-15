@@ -7,12 +7,12 @@
     /* Mobile-first: peta butuh tinggi yang nyaman di HP. */
     #map-tbk {
         width: 100%;
-        height: calc(100vh - 360px);
-        min-height: 320px;
+        height: calc(100vh - 240px);
+        min-height: 420px;
         border-radius: 12px;
     }
     @media (max-width: 575.98px) {
-        #map-tbk { height: 56vh; min-height: 280px; }
+        #map-tbk { height: 68vh; min-height: 360px; }
     }
     .tbk-btn {
         min-height: 44px;
@@ -288,13 +288,14 @@ const SAFE = (s) => String(s ?? '')
         const ListTitik     = document.getElementById('list-titik');
         const BadgeJumlah   = document.getElementById('badge-jumlah');
 
-        const map = L.map('map-tbk', { zoomControl: true }).setView([-0.9471, 100.4172], 13);
+        const map = L.map('map-tbk', { zoomControl: false }).setView([-0.9471, 100.4172], 13);
         L.tileLayer('https://{s}.google.com/vt/lyrs=y&x={x}&y={y}&z={z}', {
             maxZoom: 20,
             subdomains: ['mt0','mt1','mt2','mt3'],
             attribution: '&copy; Google Maps',
         }).addTo(map);
 
+        // Hanya satu kontrol zoom tampil di peta.
         L.control.zoom({ position: 'topleft' }).addTo(map);
 
         const layerBatas    = L.layerGroup().addTo(map);
