@@ -151,9 +151,9 @@
                     <thead class="table-dark text-center">
                         <tr>
                             <th width="3%">No</th>
-                            <th width="10%">Wilayah</th>
-                            <th>Identitas Objek (KRT/ART)</th>
-                            <th width="10%">Petugas (PPL / PML)</th>
+                            <th width="15%">Wilayah, PPL & PML</th>
+                            <th width="15%">KRT</th>
+                            <th width="15%">ART</th>
                             <th width="10%">Kode Anom</th>
                             <th>Deskripsi Aturan / Rules</th>
                             <th width="25%" class="bg-warning text-dark">Konfirmasi Petugas Sebelumnya</th>
@@ -164,33 +164,24 @@
                     <tbody>
                         <?php if (!empty($listAnom) && count($listAnom) > 0): ?>
                             <?php
-                            // 1. HITUNG ROWSPAN UNTUK MENGELOMPOKKAN BERDASARKAN KRT
-                            $krtCounts = [];
                             $page = isset($_GET['page_group_assignment']) ? (int)$_GET['page_group_assignment'] : 1;
                             $no   = 1 + (($page - 1) * 15);
                             $currentUserEmail = session('email') ?? (function_exists('auth') && auth()->user() ? auth()->user()->email : '');
 
-                            // Loop Pertama: Menghitung total data per KRT di halaman ini
-                            foreach ($listAnom as $row) {
-                                $krtKey = !empty($row['kd_krt']) ? $row['kd_krt'] : ($row['nm_krt'] ?? 'UNKNOWN');
-                                if (!isset($krtCounts[$krtKey])) {
-                                    $krtCounts[$krtKey] = 0;
-                                }
-                                $krtCounts[$krtKey]++;
-                            }
-
-                            // Array penanda KRT mana saja yang sudah di-render cell utamanya
-                            $processedKrt = [];
+                            // Kunci KRT per baris. Merge hanya untuk baris yang berurutan, karena data diurutkan ulang per waktu chat.
+                            $krtKeys = array_map(fn($r) => !empty($r['kd_krt']) ? $r['kd_krt'] : ($r['nm_krt'] ?? 'UNKNOWN'), $listAnom);
                             ?>
 
-                            <!-- Loop Kedua: Render HTML Tabel -->
-                            <?php foreach ($listAnom as $row):
-                                $krtKey = !empty($row['kd_krt']) ? $row['kd_krt'] : ($row['nm_krt'] ?? 'UNKNOWN');
-                                $isFirstRowOfKrt = !in_array($krtKey, $processedKrt);
+                            <!-- Loop Render HTML Tabel -->
+                            <?php foreach ($listAnom as $i => $row):
+                                $krtKey = $krtKeys[$i];
+                                $isFirstRowOfKrt = $i === 0 || $krtKeys[$i - 1] !== $krtKey;
 
                                 if ($isFirstRowOfKrt) {
-                                    $rowspan = $krtCounts[$krtKey];
-                                    $processedKrt[] = $krtKey; // Tandai KRT ini sudah dirender
+                                    $rowspan = 1;
+                                    while (isset($krtKeys[$i + $rowspan]) && $krtKeys[$i + $rowspan] === $krtKey) {
+                                        $rowspan++;
+                                    }
                                 }
 
                                 // Parse JSON Data Chat & Cek Titik Oren

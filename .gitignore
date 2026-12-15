@@ -124,3 +124,9 @@ _modules/*
 
 /results/
 /phpunit*.xml
+
+#-------------------------
+# Rencana lokal (tidak dipush)
+#-------------------------
+docs/progress-catatan-perbaikan.md
+docs/rancangan-catatan-perbaikan.md

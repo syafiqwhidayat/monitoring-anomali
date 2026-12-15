@@ -7,12 +7,16 @@ use PhpOffice\PhpSpreadsheet\Style\Border;
 use PhpOffice\PhpSpreadsheet\Style\Fill;
 use PhpOffice\PhpSpreadsheet\Cell\DataType;
 
+// Jaring pengaman: satu file besar butuh ~650MB.
+ini_set('memory_limit', '1024M');
+set_time_limit(0);
+
 $spreadsheet = new Spreadsheet();
 $sheet = $spreadsheet->getActiveSheet();
 $sheet->setTitle('Rekap Assignment');
 
 // 1. Judul Utama
-$sheet->mergeCells('A1:L1');
+$sheet->mergeCells('A1:M1');
 $sheet->setCellValue('A1', 'REKAPITULASI JAWABAN ANOMALI BERDASARKAN OBJEK (ASSIGNMENT)');
 $sheet->getStyle('A1')->getFont()->setBold(true)->setSize(14);
 $sheet->getStyle('A1')->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER)->setVertical(Alignment::VERTICAL_CENTER);
@@ -22,8 +26,8 @@ $sheet->getRowDimension(1)->setRowHeight(35);
 // 2. Header Tabel
 $headers = [
     'A3' => 'Kode Wilayah',
-    'B3' => 'Id_Assigment',
-    'C3' => 'Id_Roster',
+    'B3' => 'Kode KRT',
+    'C3' => 'Kode ART',
     'D3' => 'Nama KRT',
     'E3' => 'Nama Roster',
     'F3' => 'Nama PPL',
@@ -53,39 +57,23 @@ $startRow = 4;
 $currentRow = $startRow;
 
 if (!empty($listAnom)) {
-    $rowspans = array_count_values(array_column($listAnom, 'id_assignment_obj'));
-    $displayedAssignments = [];
-
+    // Tanpa merge: tiap baris menulis kolom grupnya sendiri, supaya data tidak tertutup
+    // saat assignment yang sama muncul tidak berurutan, dan file tetap bisa disortir.
     foreach ($listAnom as $row) {
-        $currentId = $row['id_assignment_obj'];
-        $isFirstRow = !in_array($currentId, $displayedAssignments);
-
-        if ($isFirstRow) {
-            $displayedAssignments[] = $currentId;
-            $span = $rowspans[$currentId];
-            $endMergeRow = $currentRow + $span - 1;
-
-            $sheet->setCellValueExplicit("A{$currentRow}", $row['id_wilayah'] ?? '', DataType::TYPE_STRING);
-            $sheet->setCellValueExplicit("B{$currentRow}", $row['kd_krt'] ?? '', DataType::TYPE_STRING);
-            $sheet->setCellValueExplicit("C{$currentRow}", $row['kd_art'] ?? '', DataType::TYPE_STRING);
-            $sheet->setCellValue("D{$currentRow}", $row['nm_krt'] ?? $row['nm_nrt'] ?? '-');
-            $sheet->setCellValue("E{$currentRow}", $row['nm_art'] ?? '-');
-            $sheet->setCellValue("F{$currentRow}", $row['nama_ppl'] ?? '-');
-            $sheet->setCellValue("G{$currentRow}", $row['nama_pml'] ?? '-');
-
-            if ($span > 1) {
-                foreach (range('A', 'G') as $col) {
-                    $sheet->mergeCells("{$col}{$currentRow}:{$col}{$endMergeRow}");
-                }
-            }
-        }
+        $sheet->setCellValueExplicit("A{$currentRow}", $row['id_wilayah'] ?? '', DataType::TYPE_STRING);
+        $sheet->setCellValueExplicit("B{$currentRow}", $row['kd_krt'] ?? '', DataType::TYPE_STRING);
+        $sheet->setCellValueExplicit("C{$currentRow}", $row['kd_art'] ?? '', DataType::TYPE_STRING);
+        $sheet->setCellValue("D{$currentRow}", $row['nm_krt'] ?? $row['nm_nrt'] ?? '-');
+        $sheet->setCellValue("E{$currentRow}", $row['nm_art'] ?? '-');
+        $sheet->setCellValue("F{$currentRow}", $row['nama_ppl'] ?? '-');
+        $sheet->setCellValue("G{$currentRow}", $row['nama_pml'] ?? '-');
 
         $sheet->setCellValue("H{$currentRow}", $row['kode_anomali'] ?? '');
         $sheet->setCellValue("I{$currentRow}", $row['detil_anomali'] ?? '');
         $sheet->setCellValue("J{$currentRow}", !empty($row['konfirmasi']) ? $row['konfirmasi'] : '[ Belum Ada Konfirmasi ]');
-        $sheet->setCellValue("K{$currentRow}", ((int)$row['is_lap'] === 1) ? 'Kondisi Lapangan' : 'Perbaikan Fasih');
-        $sheet->setCellValue("L{$currentRow}", ((int)$row['is_insert'] === 1) ? 'Anomali Aktif' : 'Anomali Clean');
-        $sheet->setCellValue("M{$currentRow}", !empty($row['date_updated']) ? date('Y-m-d H:i', strtotime($row['date_konfirmasi'])) : '-');
+        $sheet->setCellValue("K{$currentRow}", ((int) $row['is_lap'] === 1) ? 'Kondisi Lapangan' : 'Perbaikan Fasih');
+        $sheet->setCellValue("L{$currentRow}", ((int) $row['is_insert'] === 1) ? 'Anomali Aktif' : 'Anomali Clean');
+        $sheet->setCellValue("M{$currentRow}", !empty($row['date_updated']) ? date('Y-m-d H:i', strtotime($row['date_updated'])) : '-');
 
         $currentRow++;
     }
@@ -96,18 +84,18 @@ $lastDataRow = $currentRow - 1;
 
 if ($lastDataRow >= 4) {
     // Vertikal top untuk seluruh data
-    $sheet->getStyle("A4:L{$lastDataRow}")->getAlignment()->setVertical(Alignment::VERTICAL_TOP);
+    $sheet->getStyle("A4:M{$lastDataRow}")->getAlignment()->setVertical(Alignment::VERTICAL_TOP);
 
     // Horizontal alignment masal
     $sheet->getStyle("A4:A{$lastDataRow}")->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
     $sheet->getStyle("F4:G{$lastDataRow}")->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
-    $sheet->getStyle("J4:L{$lastDataRow}")->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
+    $sheet->getStyle("J4:M{$lastDataRow}")->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
 
     // Bold untuk Kode Anomali
-    $sheet->getStyle("G4:G{$lastDataRow}")->getFont()->setBold(true);
+    $sheet->getStyle("H4:H{$lastDataRow}")->getFont()->setBold(true);
 
     // Border untuk seluruh tabel
-    $sheet->getStyle("A3:L{$lastDataRow}")->applyFromArray([
+    $sheet->getStyle("A3:M{$lastDataRow}")->applyFromArray([
         'borders' => [
             'allBorders' => [
                 'borderStyle' => Border::BORDER_THIN,

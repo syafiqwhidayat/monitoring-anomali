@@ -85,9 +85,16 @@
             <div>
                 <i class="fas fa-list-ol me-1"></i> Matriks Jawaban Terkelompok per Assignment
             </div>
-            <div>
-                <a href="<?= current_url() . '?' . http_build_query(array_merge($_GET, ['export' => 'excel'])); ?>" class="btn btn-primary btn-sm">
-                    <i class="fas fa-file-excel me-1"></i> Download ke Excel
+            <div class="d-flex align-items-center gap-2">
+                <?php $isLarge = ($totalRows ?? 0) > ($xlsxMaxRows ?? 0); ?>
+                <?php if (!$isLarge): ?>
+                    <a href="<?= current_url() . '?' . http_build_query(array_merge($_GET, ['export' => 'excel'])); ?>" class="btn btn-primary btn-sm">
+                        <i class="fas fa-file-excel me-1"></i> Download ke Excel
+                    </a>
+                <?php endif; ?>
+                <a href="<?= current_url() . '?' . http_build_query(array_merge($_GET, ['export' => 'csv'])); ?>" class="btn btn-outline-primary btn-sm"
+                    title="<?= $isLarge ? 'Data besar otomatis diunduh sebagai CSV' : 'Format CSV'; ?>">
+                    <i class="fas fa-file-csv me-1"></i> Download CSV<?= $isLarge ? ' (' . number_format((int) $totalRows, 0, ',', '.') . ' baris)' : ''; ?>
                 </a>
                 <a href="<?= current_url() . '?' . http_build_query(array_merge($_GET, ['export' => 'template'])); ?>" class="btn btn-primary btn-sm">
                     <i class="fas fa-file-excel me-1"></i> Download template Konfirmasi
@@ -113,19 +120,23 @@
                     <tbody>
                         <?php if (!empty($listAnom) && count($listAnom) > 0): ?>
                             <?php
-                            // Hitung frekuensi kemunculan id_assignment_obj dalam halaman ini untuk hitung ROWSPAN
-                            $rowspans = array_count_values(array_column($listAnom, 'id_assignment_obj'));
-                            $displayed_assignment = [];
+                            // Kunci assignment per baris. Merge hanya untuk baris berurutan, supaya rowspan tidak melompati grup lain.
+                            $assignmentKeys = array_map(fn($r) => $r['id_assignment_obj'], $listAnom);
+                            ?>
+                            <?php foreach ($listAnom as $i => $row):
+                                $current_id = $assignmentKeys[$i];
+                                $is_first_row = $i === 0 || $assignmentKeys[$i - 1] !== $current_id;
 
-                            foreach ($listAnom as $row):
-                                $current_id = $row['id_assignment_obj'];
-                                $is_first_row = !in_array($current_id, $displayed_assignment);
+                                if ($is_first_row) {
+                                    $rowspan = 1;
+                                    while (isset($assignmentKeys[$i + $rowspan]) && $assignmentKeys[$i + $rowspan] === $current_id) {
+                                        $rowspan++;
+                                    }
+                                }
                             ?>
                                 <tr>
-                                    <?php if ($is_first_row):
-                                        $displayed_assignment[] = $current_id;
-                                    ?>
-                                        <td rowspan="<?= $rowspans[$current_id]; ?>" class="bg-light fw-bold text-center" style="word-break: break-word; min-width: 140px;">
+                                    <?php if ($is_first_row): ?>
+                                        <td rowspan="<?= $rowspan; ?>" class="bg-light fw-bold text-center" style="word-break: break-word; min-width: 140px;">
                                             <?php
                                             $kd_full = $row['kd_assigment'];
                                             // Jika panjang karakter lebih dari 15, kita potong dan beri tanda titik-titik (...)
@@ -143,11 +154,11 @@
                                                 <?php endif; ?>
                                             </span>
                                         </td>
-                                        <td rowspan="<?= $rowspans[$current_id]; ?>" class="bg-light" style="font-size: 12px;">
+                                        <td rowspan="<?= $rowspan; ?>" class="bg-light" style="font-size: 12px;">
                                             <div class="mb-1"><strong>PPL:</strong> <span class="text-muted"><?= $row['nama_ppl'] ?? '-'; ?></span></div>
                                             <div><strong>PML:</strong> <span class="text-muted"><?= $row['nama_pml'] ?? '-'; ?></span></div>
                                         </td>
-                                        <td rowspan="<?= $rowspans[$current_id]; ?>" class="text-center" style="font-family: monospace;">
+                                        <td rowspan="<?= $rowspan; ?>" class="text-center" style="font-family: monospace;">
                                             <div class="d-flex flex-column align-items-center gap-1">
 
                                                 <span>`<?= esc($row['id_wilayah']); ?></span>
@@ -181,13 +192,13 @@
                                         </span>
                                     </td>
                                     <td class="text-center">
-                                        <?= $row['date_konfirmasi']; ?>
+                                        <?= $row['date_updated'] ?: '-'; ?>
                                     </td>
                                 </tr>
                             <?php endforeach; ?>
                         <?php else: ?>
                             <tr>
-                                <td colspan="8" class="text-center text-muted py-5">Data anomali berdasarkan kriteria filter tidak ditemukan.</td>
+                                <td colspan="9" class="text-center text-muted py-5">Data anomali berdasarkan kriteria filter tidak ditemukan.</td>
                             </tr>
                         <?php endif; ?>
                     </tbody>

@@ -6,6 +6,10 @@ use PhpOffice\PhpSpreadsheet\Style\Alignment;
 use PhpOffice\PhpSpreadsheet\Style\Fill;
 use PhpOffice\PhpSpreadsheet\Style\Border;
 
+// Jaring pengaman: template 73 ribu baris butuh ~350MB.
+ini_set('memory_limit', '1024M');
+set_time_limit(0);
+
 $spreadsheet = new Spreadsheet();
 $sheet = $spreadsheet->getActiveSheet();
 $sheet->setTitle('Template Konfirmasi');
@@ -59,16 +63,16 @@ foreach ($listAnom as $row) {
     $sheet->setCellValue('F' . $rowNum, $row['is_lap']); // Sengaja dikosongkan untuk diisi petugas
     $sheet->setCellValue('G' . $rowNum, !empty($row['konfirmasi']) ? $row['konfirmasi'] : '');
 
-    // Set Format ID dan Kode Wilayah sebagai TEXT agar nol di awal tidak hilang (@)
-    $sheet->getStyle('A' . $rowNum)->getNumberFormat()->setFormatCode(\PhpOffice\PhpSpreadsheet\Style\NumberFormat::FORMAT_TEXT);
-    $sheet->getStyle('B' . $rowNum)->getNumberFormat()->setFormatCode(\PhpOffice\PhpSpreadsheet\Style\NumberFormat::FORMAT_TEXT);
-
-    // Rata Tengah untuk kolom ID, Wilayah, Kode Anomali, dan IsLap
-    $sheet->getStyle('A' . $rowNum . ':B' . $rowNum)->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
-    $sheet->getStyle('E' . $rowNum . ':F' . $rowNum)->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
-
     $rowNum++;
 }
+
+$lastDataRow = max(2, $rowNum - 1);
+
+// Format & perataan sekali untuk seluruh kolom. Per sel per baris bikin 73 ribu baris jadi menit-an.
+// Format TEXT agar nol di awal ID dan Kode Wilayah tidak hilang.
+$sheet->getStyle("A2:B{$lastDataRow}")->getNumberFormat()->setFormatCode(\PhpOffice\PhpSpreadsheet\Style\NumberFormat::FORMAT_TEXT);
+$sheet->getStyle("A2:B{$lastDataRow}")->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
+$sheet->getStyle("E2:F{$lastDataRow}")->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
 
 // Jika data kosong
 if (empty($listAnom)) {
@@ -77,9 +81,10 @@ if (empty($listAnom)) {
     $sheet->getStyle('A2')->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
 }
 
-// 4. Auto-size Lebar Kolom
-foreach (range('A', 'G') as $col) {
-    $sheet->getColumnDimension($col)->setAutoSize(true);
+// 4. Lebar Kolom Tetap (AutoSize jutaan baris terlalu lambat)
+$columnWidths = ['A' => 22, 'B' => 18, 'C' => 24, 'D' => 24, 'E' => 14, 'F' => 20, 'G' => 50];
+foreach ($columnWidths as $col => $width) {
+    $sheet->getColumnDimension($col)->setWidth($width);
 }
 
 // 5. Berikan border tipis ke seluruh cell data

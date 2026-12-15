@@ -43,6 +43,27 @@ $routes->group('anomali', ['filter' => 'activeRole:superadmin,admin,operator'], 
 
 });
 
+$routes->group('catatan-perbaikan', ['filter' => 'activeRole:superadmin,admin,operator,mitra'], static function ($routes) {
+    $routes->get('/', 'CatatanPerbaikan::index');
+    $routes->get('create', 'CatatanPerbaikan::create');
+    $routes->get('search-krt', 'CatatanPerbaikan::searchKrt');
+    $routes->post('store', 'CatatanPerbaikan::store');
+    $routes->get('detail/(:num)', 'CatatanPerbaikan::detail/$1');
+    $routes->post('update/(:num)', 'CatatanPerbaikan::update/$1');
+    $routes->post('konfirmasi/(:num)', 'CatatanPerbaikan::konfirmasi/$1');
+    $routes->get('get-chat/(:num)', 'CatatanPerbaikan::getChat/$1');
+    $routes->post('send-chat/(:num)', 'CatatanPerbaikan::sendChat/$1');
+});
+
+$routes->group('assigment', ['filter' => 'activeRole:superadmin,admin,operator,mitra'], static function ($routes) {
+    $routes->get('/', 'Assigment::index');
+    $routes->get('detail/(:num)', 'Assigment::detail/$1');
+    $routes->get('edit/(:num)', 'Assigment::edit/$1');
+    $routes->post('update/(:num)', 'Assigment::update/$1');
+    $routes->get('match/(:num)', 'Assigment::match/$1');
+    $routes->post('match/(:num)', 'Assigment::doMatch/$1');
+});
+
 $routes->group('manajemen-anomali', ['filter' => 'activeRole:superadmin,admin,operator'], static function ($routes) {
     $routes->get('list', 'ManajAnom::manajemenList');  //daftar kategori anomali
 });
@@ -181,12 +202,23 @@ $routes->group('api', ['filter' => 'apiKeyAuth'], function ($routes) {
     // $routes->get('anomali/rekap', 'Api\Anomali::getRekap');
     // $routes->post('se/sync-status', 'Api\MonitoringSE::syncStatus');
     // $routes->get('wilayah/list', 'Api\Wilayah::index');
+    $routes->get('summarize/pending', 'Api\SummarizeController::pending');
+    $routes->post('summarize/update', 'Api\SummarizeController::update');
 });
 
 $routes->get('faq', 'FasihHelpdesk::publikIndex');              // Portal FAQ Publik + Search Tanpa Login
 $routes->get('faq/baca/(:num)', 'FasihHelpdesk::publikDetail/$1'); // Direct link halaman tunggal FAQ untuk di-share
 
+// MANAJEMEN KEGIATAN (hanya superadmin / admin provinsi; gate detail di controller)
+$routes->group('manajemen-kegiatan', ['filter' => 'activeRole:superadmin,admin'], static function ($routes) {
+    $routes->get('/', 'Kegiatan::index');
+    $routes->get('create', 'Kegiatan::create');
+    $routes->post('store', 'Kegiatan::store');
+    $routes->get('edit/(:num)', 'Kegiatan::edit/$1');
+    $routes->post('update/(:num)', 'Kegiatan::update/$1');
+});
+
 $routes->get('set_kegiatan/(:any)', 'Kegiatan::set/$1', ['filter' => 'activeRole:superadmin,admin,operator,mitra']); // untuk ubah kegiatan di header
-$routes->get('set_role', 'Admin\UserController::gantiRole', ['filter' => 'activeRole:superadmin,admin,operator,mitra']); // untuk ubah kegiatan di header
+$routes->get('set_role', 'Admin\UserController::gantiRole', ['filter' => 'activeRole:superadmin,admin,operator,mitra']); // untuk ubah role aktif di header
 $routes->get('profile', 'Admin\UserController::profile');
 $routes->post('profile/update', 'Admin\UserController::updateProfile');

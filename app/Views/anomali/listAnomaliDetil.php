@@ -1,4 +1,31 @@
 <div id="listAnomIndividu" class="w-100 pe-1">
+    <?php if (! empty($catatanTerkait)): ?>
+        <div class="card border-0 mb-3 bg-white shadow-xs p-3" style="border-radius: 14px; border: 1px solid #eaf0f6 !important;">
+            <div class="d-flex align-items-center justify-content-between mb-2">
+                <strong class="text-dark" style="font-size: 0.85rem;"><i class="fas fa-clipboard-list me-1 text-warning"></i> Catatan Perbaikan KRT ini</strong>
+                <span class="badge bg-secondary-lt text-secondary"><?= count($catatanTerkait); ?> catatan</span>
+            </div>
+            <div class="d-flex flex-column gap-2">
+                <?php foreach ($catatanTerkait as $cp): ?>
+                    <?php
+                    $badge = ['menunggu' => 'bg-warning text-dark', 'dijawab' => 'bg-success', 'belum' => 'bg-danger'];
+                    ?>
+                    <div class="d-flex align-items-center justify-content-between p-2 rounded-2 border border-light-subtle bg-light">
+                        <div class="small">
+                            <span class="fw-bold text-danger me-1"><?= esc($cp['kode_catatan']); ?></span>
+                            <span class="text-muted">oleh <?= esc($cp['nm_pembuat'] ?? '-'); ?></span>
+                            <span class="text-muted ms-1"><?= ! empty($cp['date_created']) ? date('d/m/Y H:i', strtotime($cp['date_created'])) : ''; ?></span>
+                        </div>
+                        <div class="d-flex align-items-center gap-2">
+                            <span class="badge <?= $badge[$cp['status']] ?? 'bg-secondary'; ?>"><?= esc($cp['status']); ?></span>
+                            <a href="<?= base_url('/catatan-perbaikan/detail/' . (int) $cp['id']); ?>" class="btn btn-sm btn-outline-primary py-0 px-2">Detail</a>
+                        </div>
+                    </div>
+                <?php endforeach; ?>
+            </div>
+        </div>
+    <?php endif; ?>
+
     <?php foreach ($listAnom as $l): ?>
         <div class="card border-0 mb-3 bg-white shadow-xs p-3 p-md-4" style="border-radius: 14px; border: 1px solid #eaf0f6 !important;">
 

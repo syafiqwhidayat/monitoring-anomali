@@ -326,16 +326,35 @@ class ProsesAnomaliIndividu extends BaseCommand
                 // PERIKSA / BUAT ASSIGMENT JIKA BELUM ADA
                 // -------------------------------------------------------------
                 if (!isset($mappedAssigment[$id_assigment])) {
-                    $this->db->table('assigment')->insert([
-                        'id_wilayah'   => $idWilayah ?: substr($id_assigment, 0, 10),
-                        'id_kegiatan'  => $idKegiatan,
-                        'kd_assigment' => $id_assigment,
-                        'kd_krt'       => $kdKrt ?: null,
-                        'kd_art'       => $kdArt ?: null,
-                        'nm_krt'       => $nmKrt ?: null,
-                        'nm_art'       => $nmArt ?: null,
-                    ]);
-                    $newAssigmentId = $this->db->insertID();
+                    $newAssigmentId = null;
+                    $nmKrtTrim = trim((string) $nmKrt);
+                    if ($nmKrtTrim !== '' && $id_assigment !== '') {
+                        $assigmentModel = new \App\Models\AssigmentModel();
+                        $pendingId = $assigmentModel->cariPendingUnikUntukImport((int) $idKegiatan, (string) ($idWilayah ?: substr($id_assigment, 0, 10)), $nmKrtTrim);
+                        if ($pendingId !== null) {
+                            $assigmentModel->tautkanKdAssigment($pendingId, [
+                                'kd_assigment' => $id_assigment,
+                                'kd_krt'       => $kdKrt ?: null,
+                                'kd_art'       => $kdArt ?: null,
+                                'nm_krt'       => $nmKrtTrim ?: null,
+                                'nm_art'       => $nmArt ?: null,
+                            ]);
+                            $newAssigmentId = $pendingId;
+                        }
+                    }
+
+                    if (! $newAssigmentId) {
+                        $this->db->table('assigment')->insert([
+                            'id_wilayah'   => $idWilayah ?: substr($id_assigment, 0, 10),
+                            'id_kegiatan'  => $idKegiatan,
+                            'kd_assigment' => $id_assigment,
+                            'kd_krt'       => $kdKrt ?: null,
+                            'kd_art'       => $kdArt ?: null,
+                            'nm_krt'       => $nmKrt ?: null,
+                            'nm_art'       => $nmArt ?: null,
+                        ]);
+                        $newAssigmentId = $this->db->insertID();
+                    }
 
                     $mappedAssigment[$id_assigment] = $newAssigmentId;
                     $uniqueAssigmentIds[] = $newAssigmentId;

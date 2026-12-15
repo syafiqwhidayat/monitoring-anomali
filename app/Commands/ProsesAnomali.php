@@ -285,12 +285,27 @@ class ProsesAnomali extends BaseCommand
                             ];
                         }
 
-                        $id_assigment = $this->assigmentModel->insert($datum);
+                        // Cocokkan KRT pending (nama unik) agar catatan PML/Koseka tertaut ke baris yang sama.
+                        $nmKrt = trim((string) ($data['nama_krt'] ?? ''));
+                        if ($nmKrt !== '' && ! empty($data['id_assigment'])) {
+                            $pendingId = $this->assigmentModel->cariPendingUnikUntukImport((int) $this->idKegiatan, (string) $data['id_wilayah'], $nmKrt);
+                            if ($pendingId !== null) {
+                                $this->assigmentModel->tautkanKdAssigment($pendingId, $datum);
+                                $id_assigment = $pendingId;
+                            }
+                        }
+
+                        if (! $id_assigment) {
+                            $id_assigment = $this->assigmentModel->insert($datum);
+                        }
                         if (!$id_assigment) {
-                            $existing = $this->assigmentModel
-                                ->where('id_kegiatan', $this->idKegiatan)
-                                ->where('kd_assigment', $data['id_assigment'])
-                                ->first();
+                            $existing = null;
+                            if (! empty($data['id_assigment'])) { // guard: jangan lookup kd_assigment kosong/pending
+                                $existing = $this->assigmentModel
+                                    ->where('id_kegiatan', $this->idKegiatan)
+                                    ->where('kd_assigment', $data['id_assigment'])
+                                    ->first();
+                            }
                             $id_assigment = $existing['id'] ?? null;
                         }
 

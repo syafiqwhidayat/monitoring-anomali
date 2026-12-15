@@ -13,6 +13,9 @@ use function PHPUnit\Framework\returnArgument;
 
 class Anom extends BaseController
 {
+    // Di atas batas ini xlsx butuh >500MB dan belasan detik, jadi CSV yang dikirim.
+    private const XLSX_MAX_ROWS = 20000;
+
     protected $anomaliModel;
     protected $katAnomaliModel;
     protected $akwtModel;
@@ -229,6 +232,27 @@ class Anom extends BaseController
     {
 
         $data['listAnom'] = $this->anomaliModel->getListAnomali($idArt, $isEdit, $filterKategori, $filterFlag, $filterLevel, $filterStatus);
+
+        // Riwayat dua arah: catatan perbaikan untuk assigment yang sama.
+        $idKegiatan = (int) session('aktif_kegiatan');
+        $db = \Config\Database::connect();
+        $asg = $db->table('assigment')
+            ->select('id, kd_assigment')
+            ->where('kd_assigment', $idArt)
+            ->where('id_kegiatan', $idKegiatan)
+            ->get()
+            ->getRowArray();
+        $data['catatanTerkait'] = [];
+        $data['assigmentTerkait'] = $asg;
+        if ($asg) {
+            $data['catatanTerkait'] = $db->table('catatan_perbaikan cp')
+                ->select('cp.id, cp.kode_catatan, cp.status, cp.date_created, u.name AS nm_pembuat')
+                ->join('users u', 'u.id = cp.id_pembuat', 'left')
+                ->where('cp.id_assigment', (int) $asg['id'])
+                ->orderBy('cp.date_created', 'ASC')
+                ->get()
+                ->getResultArray();
+        }
 
         return view('anomali/listAnomaliDetil', $data);
     }
@@ -648,8 +672,10 @@ class Anom extends BaseController
         $data['listSelKdAnom'] = array_merge($data['listSelKdAnom'], $this->anomaliModel->getKdAnomaliByUser() ?? []);
         $data['listSelFlag'] = array_merge($data['listSelFlag'], $this->anomaliModel->getFlagByUser() ?? []);
 
-        $isExport = $this->request->getGet('export') === 'excel';
-        $isTemplate = $this->request->getGet('export') === 'template';
+        $export = $this->request->getGet('export');
+        $isExport = $export === 'excel';
+        $isTemplate = $export === 'template';
+        $isCsv = $export === 'csv';
 
         try {
             $builder = $this->anomaliModel->builder();
@@ -715,6 +741,15 @@ class Anom extends BaseController
             $builder->orderBy('anomali.id_wilayah', 'ASC')
                 ->orderBy('k.kode_anomali', 'ASC');
 
+            $totalRows = $builder->countAllResults(false);
+            $data['totalRows'] = $totalRows;
+            $data['xlsxMaxRows'] = self::XLSX_MAX_ROWS;
+
+            // Data besar selalu CSV supaya tidak ada unduhan yang gagal karena kehabisan memori.
+            if ($isCsv || ($isExport && $totalRows > self::XLSX_MAX_ROWS)) {
+                return $this->streamRekapCsv($builder);
+            }
+
             if ($isExport) {
                 $data['listAnom'] = $builder->get()->getResultArray();
                 return view('anomali/excelRekapAnom', $data);
@@ -722,9 +757,6 @@ class Anom extends BaseController
                 $data['listAnom'] = $builder->get()->getResultArray();
                 return view('anomali/excelRekapTemplate', $data);
             } else {
-                // Menghitung total data asli yang lolos filter
-                $totalRows = $builder->countAllResults(false);
-
                 $page = $this->request->getVar('page_group_assignment') ?? 1;
                 $perPage = 25;
                 $offset = ($page - 1) * $perPage;
@@ -741,6 +773,63 @@ class Anom extends BaseController
         }
         // dd($data['listAnom']);
         return view('anomali/rekapAnom', $data);
+    }
+
+    /** Kirim rekap sebagai CSV baris per baris, tanpa menahan seluruh hasil di memori. */
+    private function streamRekapCsv($builder)
+    {
+        $db = db_connect();
+        $isMysqli = $db instanceof \CodeIgniter\Database\MySQLi\Connection;
+        $resultMode = null;
+        if ($isMysqli) {
+            $resultMode = $db->resultMode;
+            $db->resultMode = MYSQLI_USE_RESULT;
+        }
+
+        header('Content-Type: text/csv; charset=utf-8');
+        header('Content-Disposition: attachment; filename="Rekap_Anomali_Per_Assignment_' . date('Ymd_His') . '.csv"');
+        header('Cache-Control: max-age=0');
+
+        $output = fopen('php://output', 'w');
+        fprintf($output, chr(0xEF) . chr(0xBB) . chr(0xBF)); // BOM UTF-8 agar Excel tidak salah baca
+
+        fputcsv($output, [
+            'Kode Wilayah', 'Kode KRT', 'Kode ART', 'Nama KRT', 'Nama Roster', 'Nama PPL', 'Nama PML',
+            'Kode Anomali', 'Detil Anomali', 'Konfirmasi', 'Kondisi Lapangan', 'Status Anomali', 'Waktu Update',
+        ], ';', '"', ''); // escape '' = RFC 4180, sekaligus menghindari deprecation fputcsv PHP 8.5
+
+        $query = $builder->get();
+        while ($row = $query->getUnbufferedRow('array')) {
+            $values = [
+                ($row['id_wilayah'] ?? '') . ' ', // spasi agar kode 16 digit tidak jadi notasi ilmiah di Excel
+                $row['kd_krt'] ?? '',
+                $row['kd_art'] ?? '',
+                $row['nm_krt'] ?? $row['nm_nrt'] ?? '-',
+                $row['nm_art'] ?? '-',
+                $row['nama_ppl'] ?? '-',
+                $row['nama_pml'] ?? '-',
+                $row['kode_anomali'] ?? '',
+                $row['detil_anomali'] ?? '',
+                !empty($row['konfirmasi']) ? $row['konfirmasi'] : '[ Belum Ada Konfirmasi ]',
+                ((int) ($row['is_lap'] ?? 0) === 1) ? 'Kondisi Lapangan' : 'Perbaikan Fasih',
+                ((int) ($row['is_insert'] ?? 0) === 1) ? 'Anomali Aktif' : 'Anomali Clean',
+                !empty($row['date_updated']) ? date('Y-m-d H:i', strtotime($row['date_updated'])) : '-',
+            ];
+            // Karakter tak terlihat (enter/tab/spasi berderet) diratakan supaya 1 record = 1 baris,
+            // dan koma diganti titik karena Excel ber-locale koma memecah baris di koma.
+            $values = array_map(
+                fn($v) => is_string($v) ? str_replace(',', '.', preg_replace('/[\s\p{Cc}\x{00A0}\x{200B}\x{FEFF}]+/u', ' ', $v)) : $v,
+                $values
+            );
+            fputcsv($output, $values, ';', '"', '');
+        }
+        $query->freeResult();
+        fclose($output);
+
+        if ($isMysqli) {
+            $db->resultMode = $resultMode;
+        }
+        exit;
     }
 
     public function log()

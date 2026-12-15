@@ -179,32 +179,23 @@
                     <tbody>
                         <?php if (!empty($listAnom) && count($listAnom) > 0): ?>
                             <?php
-                            // 1. HITUNG HITUNGAN (ROWSPAN) UNTUK MENGELOMPOKKAN BERDASARKAN KRT
-                            $krtCounts = [];
                             $page = isset($_GET['page_group_assignment']) ? (int)$_GET['page_group_assignment'] : 1;
                             $no   = 1 + (($page - 1) * 15);
 
-                            // Loop Pertama: khusus menghitung jumlah kemunculan KRT
-                            foreach ($listAnom as $row) {
-                                $krtKey = !empty($row['kd_krt']) ? $row['kd_krt'] : ($row['nm_krt'] ?? 'UNKNOWN');
-                                if (!isset($krtCounts[$krtKey])) {
-                                    $krtCounts[$krtKey] = 0;
-                                }
-                                $krtCounts[$krtKey]++;
-                            }
-
-                            // Array untuk mencatat KRT mana saja yang sudah dirender kolom utamanya
-                            $processedKrt = [];
+                            // Kunci KRT per baris. Merge hanya untuk baris yang berurutan, supaya rowspan tidak pernah melompati grup lain.
+                            $krtKeys = array_map(fn($r) => !empty($r['kd_krt']) ? $r['kd_krt'] : ($r['nm_krt'] ?? 'UNKNOWN'), $listAnom);
                             ?>
 
-                            <!-- Loop Kedua: khusus mencetak baris HTML tabel -->
-                            <?php foreach ($listAnom as $row):
-                                $krtKey = !empty($row['kd_krt']) ? $row['kd_krt'] : ($row['nm_krt'] ?? 'UNKNOWN');
-                                $isFirstRowOfKrt = !in_array($krtKey, $processedKrt);
+                            <!-- Loop Render Baris Tabel -->
+                            <?php foreach ($listAnom as $i => $row):
+                                $krtKey = $krtKeys[$i];
+                                $isFirstRowOfKrt = $i === 0 || $krtKeys[$i - 1] !== $krtKey;
 
                                 if ($isFirstRowOfKrt) {
-                                    $rowspan = $krtCounts[$krtKey];
-                                    $processedKrt[] = $krtKey; // Tandai bahwa KRT ini sudah dirender
+                                    $rowspan = 1;
+                                    while (isset($krtKeys[$i + $rowspan]) && $krtKeys[$i + $rowspan] === $krtKey) {
+                                        $rowspan++;
+                                    }
                                 }
                             ?>
                                 <tr>

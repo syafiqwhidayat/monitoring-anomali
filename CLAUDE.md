@@ -11,6 +11,10 @@ Sidik Anomali — a CodeIgniter 4 app for BPS (Badan Pusat Statistik) field offi
 Stack: PHP 8.1+ / CodeIgniter 4.7.2 / CodeIgniter Shield (auth) / codeigniter4/settings / phpoffice/phpspreadsheet / PHPUnit 10.5.
 Frontend (loaded from CDN in `app/Views/layout/template.php`): Tabler UI, Bootstrap 5.3.8, Tom Select, jQuery 3.6, Chart.js (+ boxplot/matrix/sankey plugins), Leaflet 1.9.4, wordcloud2.js. Per-page JS lives in `public/js/`.
 
+## Rencana aktif (lokal, tidak ikut git)
+
+- Catatan perbaikan: `docs/progress-catatan-perbaikan.md` (progres T0–T7) dan `docs/rancangan-catatan-perbaikan.md` (detail + SQL deploy). Keduanya sengaja di-gitignore.
+
 ## Commands
 
 ```bash
