@@ -148,6 +148,19 @@ $routes->group('peta', ['filter' => 'activeRole:superadmin,admin,operator'], sta
 // $routes->get('/upload', 'Upload::index');
 // $routes->get('/upload/download-template', 'Upload::downloadTemplate');
 // $routes->post('/uploadFile', 'Upload::import');
+$routes->group('titik-bangunan', ['filter' => 'activeRole:superadmin,admin,operator,mitra'], static function ($routes) {
+    $routes->get('/', 'TitikBangunan::index');
+    $routes->get('points', 'TitikBangunan::points');
+    $routes->get('boundary', 'TitikBangunan::boundary');
+    $routes->post('store', 'TitikBangunan::store');
+    $routes->post('update/(:num)', 'TitikBangunan::update/$1');
+    $routes->post('delete/(:num)', 'TitikBangunan::delete/$1');
+    // T6: unduhan ekspor (organik); validasi role inline di controller.
+    $routes->get('export-csv', 'TitikBangunan::exportCsv');
+    $routes->get('export-geojson', 'TitikBangunan::exportGeojson');
+    $routes->get('export-boundary', 'TitikBangunan::exportBoundary');
+});
+
 $routes->group('user', ['filter' => 'activeRole:superadmin,admin'], static function ($routes) {
     $routes->get('organik', 'ManajUser::list');
     $routes->get('mitra', 'ManajUser::list/1');

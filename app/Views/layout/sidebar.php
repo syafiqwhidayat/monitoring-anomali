@@ -119,6 +119,7 @@
                     <div class="dropdown-menu">
                         <div class="dropdown-menu-column">
                             <a class="dropdown-item" href="<?= base_url('/catatan-perbaikan') ?>">Catatan Perbaikan</a>
+                            <a class="dropdown-item" href="<?= base_url('/titik-bangunan') ?>">Titik Bangunan</a>
                         </div>
                     </div>
                 </li>
