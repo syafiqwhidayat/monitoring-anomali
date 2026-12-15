@@ -66,6 +66,15 @@
     }
     .tbk-export-status.is-error { background: #fee2e2; color: #991b1b; }
     .tbk-export-status.is-ok    { background: #d1fae5; color: #065f46; }
+    /* HP: peta di atas, daftar titik di bawah. Column di-flatten agar order kartu bebas. */
+    @media (max-width: 767.98px) {
+        .tbk-layout > [class*="col-"] { display: contents; }
+        #tbk-kartu-peta    { order: 1; }
+        #tbk-kartu-kontrol { order: 2; }
+        #tbk-kartu-daftar  { order: 3; }
+        #tbk-kartu-ekspor  { order: 4; }
+    }
+    .tbk-pager-btn { min-height: 44px; }
 </style>
 
 <div class="container-fluid px-3 px-md-4 mt-3 mt-md-4">
@@ -87,9 +96,9 @@
         </div>
     <?php endif; ?>
 
-    <div class="row g-3">
+    <div class="row g-3 tbk-layout">
         <div class="col-12 col-lg-4">
-            <div class="card shadow-sm" style="border-radius: 12px;">
+            <div id="tbk-kartu-kontrol" class="card shadow-sm" style="border-radius: 12px;">
                 <div class="card-body">
                     <label for="sel-subsls" class="form-label fw-semibold">Wilayah Tugas (Sub SLS)</label>
                     <select id="sel-subsls" class="form-select form-select-lg">
@@ -134,19 +143,20 @@
                 </div>
             </div>
 
-            <div class="card shadow-sm mt-3" style="border-radius: 12px;">
+            <div id="tbk-kartu-daftar" class="card shadow-sm mt-3" style="border-radius: 12px;">
                 <div class="card-body">
                     <div class="d-flex justify-content-between align-items-center mb-2">
                         <strong>Daftar Titik</strong>
                         <span id="badge-jumlah" class="badge bg-secondary">0</span>
                     </div>
                     <div id="list-titik"></div>
+                    <div id="pager-titik" class="d-flex align-items-center justify-content-between gap-2 mt-3"></div>
                 </div>
             </div>
         </div>
 
         <div class="col-12 col-lg-8">
-            <div class="card shadow-sm" style="border-radius: 12px;">
+            <div id="tbk-kartu-peta" class="card shadow-sm" style="border-radius: 12px;">
                 <div class="card-body p-2 p-md-3">
                     <div id="map-tbk" role="region" aria-label="Peta titik bangunan"></div>
                     <div id="status-peta" class="small text-muted mt-2"></div>
@@ -154,7 +164,7 @@
             </div>
 
             <?php if ($bolehEkspor ?? false): ?>
-                <div class="card shadow-sm mt-3" style="border-radius: 12px;">
+                <div id="tbk-kartu-ekspor" class="card shadow-sm mt-3" style="border-radius: 12px;">
                     <div class="card-body">
                         <div class="d-flex justify-content-between align-items-center mb-2">
                             <strong>Unduh untuk QGIS</strong>
@@ -286,7 +296,11 @@ const SAFE = (s) => String(s ?? '')
         const BtnSegarkan   = document.getElementById('btn-segarkan');
         const SelSubSls     = document.getElementById('sel-subsls');
         const ListTitik     = document.getElementById('list-titik');
+        const PagerTitik    = document.getElementById('pager-titik');
         const BadgeJumlah   = document.getElementById('badge-jumlah');
+        const LIST_PER_PAGE = 10;
+        let daftarTitikUrut = [];
+        let halamanTitik    = 1;
 
         const map = L.map('map-tbk', { zoomControl: false }).setView([-0.9471, 100.4172], 13);
         L.tileLayer('https://{s}.google.com/vt/lyrs=y&x={x}&y={y}&z={z}', {
@@ -362,13 +376,48 @@ const SAFE = (s) => String(s ?? '')
             renderList(rows);
         }
 
+        // Urut natural: "9" < "9A" < "10"; bagian angka dibandingkan sebagai bilangan.
+        function bandingNoBangunan(a, b) {
+            const re = /(\d+|\D+)/g;
+            const A = String(a ?? '').match(re) || [];
+            const B = String(b ?? '').match(re) || [];
+            for (let i = 0; i < Math.max(A.length, B.length); i++) {
+                if (i >= A.length) return -1;
+                if (i >= B.length) return 1;
+                const ai = A[i], bi = B[i];
+                const an = /^\d+$/.test(ai), bn = /^\d+$/.test(bi);
+                if (an !== bn) return an ? -1 : 1;
+                if (an) {
+                    const d = parseInt(ai, 10) - parseInt(bi, 10);
+                    if (d) return d;
+                    if (ai.length !== bi.length) return ai.length - bi.length;
+                } else {
+                    const c = ai.localeCompare(bi, 'id', { sensitivity: 'base' });
+                    if (c) return c;
+                }
+            }
+            return 0;
+        }
         function renderList(rows) {
             BadgeJumlah.textContent = rows.length;
-            if (rows.length === 0) {
+            daftarTitikUrut = [...rows].sort((x, y) =>
+                bandingNoBangunan(x.no_bangunan, y.no_bangunan)
+                || String(x.nama_krt || '').localeCompare(String(y.nama_krt || ''), 'id')
+            );
+            const total = daftarTitikUrut.length;
+            if (total === 0) {
+                halamanTitik = 1;
                 ListTitik.innerHTML = '<div class="small text-muted">Belum ada titik pada sub SLS ini.</div>';
+                if (PagerTitik) PagerTitik.innerHTML = '';
                 return;
             }
-            ListTitik.innerHTML = rows.map(p => `
+            const pageCount = Math.ceil(total / LIST_PER_PAGE);
+            if (halamanTitik > pageCount) halamanTitik = pageCount;
+            if (halamanTitik < 1) halamanTitik = 1;
+            const mulai = (halamanTitik - 1) * LIST_PER_PAGE;
+            const akhir = Math.min(mulai + LIST_PER_PAGE, total);
+
+            ListTitik.innerHTML = daftarTitikUrut.slice(mulai, akhir).map(p => `
                 <div class="tbk-list-item" data-id="${p.id}">
                     <div><strong>No. ${SAFE(p.no_bangunan)}</strong> · ${SAFE(p.nama_krt)}</div>
                     <div class="small text-muted">${SAFE(p.latitude)}, ${SAFE(p.longitude)}</div>
@@ -384,6 +433,20 @@ const SAFE = (s) => String(s ?? '')
                     }
                 });
             });
+
+            if (PagerTitik) {
+                PagerTitik.innerHTML = `
+                    <button type="button" class="btn btn-outline-secondary tbk-pager-btn" data-page="prev" ${halamanTitik === 1 ? 'disabled' : ''}>Sebelumnya</button>
+                    <span class="small text-muted text-center">${mulai + 1}–${akhir} dari ${total} · halaman ${halamanTitik}/${pageCount}</span>
+                    <button type="button" class="btn btn-outline-secondary tbk-pager-btn" data-page="next" ${halamanTitik === pageCount ? 'disabled' : ''}>Berikutnya</button>
+                `;
+                PagerTitik.querySelectorAll('[data-page]').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        halamanTitik += btn.dataset.page === 'next' ? 1 : -1;
+                        renderList(daftarTitikUrut);
+                    });
+                });
+            }
         }
 
         function muatTitik() {
@@ -436,6 +499,7 @@ const SAFE = (s) => String(s ?? '')
 
         SelSubSls.addEventListener('change', () => {
             idWilayahAktif = SelSubSls.value;
+            halamanTitik = 1;
             const opt = SelSubSls.options[SelSubSls.selectedIndex];
             const nm  = opt ? opt.dataset.nmsls : '';
             const kd  = opt ? opt.dataset.kdsubsls : '';
