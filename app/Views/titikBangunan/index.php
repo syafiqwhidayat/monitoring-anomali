@@ -66,13 +66,25 @@
     }
     .tbk-export-status.is-error { background: #fee2e2; color: #991b1b; }
     .tbk-export-status.is-ok    { background: #d1fae5; color: #065f46; }
-    /* HP: peta di atas, daftar titik di bawah. Column di-flatten agar order kartu bebas. */
+    /* HP: urutan kartu = filter -> peta -> ekspor -> daftar titik.
+       Column di-flatten agar order kartu bebas; kartu harus dibuat full-width
+       karena selector `.row > *` Bootstrap tidak ikut ke anak display:contents. */
     @media (max-width: 767.98px) {
+        .tbk-layout { margin-left: 0; margin-right: 0; margin-top: 0; }
         .tbk-layout > [class*="col-"] { display: contents; }
-        #tbk-kartu-peta    { order: 1; }
-        #tbk-kartu-kontrol { order: 2; }
-        #tbk-kartu-daftar  { order: 3; }
-        #tbk-kartu-ekspor  { order: 4; }
+        .tbk-layout > [class*="col-"] > .card {
+            flex: 0 0 100%;
+            width: 100%;
+            max-width: 100%;
+            padding-left: 0;
+            padding-right: 0;
+            margin-top: 0 !important;
+            margin-bottom: 1rem;
+        }
+        #tbk-kartu-kontrol { order: 1; }
+        #tbk-kartu-peta    { order: 2; }
+        #tbk-kartu-ekspor  { order: 3; }
+        #tbk-kartu-daftar  { order: 4; }
     }
     .tbk-pager-btn { min-height: 44px; }
 </style>

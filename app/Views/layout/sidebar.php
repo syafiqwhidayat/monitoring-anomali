@@ -28,37 +28,40 @@
                     </a>
                 </li>
 
-                <?php if (session('aktif_role') !== 'mitra'): ?>
-                    <!-- Monitoring -->
-                    <li class="nav-item dropdown <?= url_is('peta*') || url_is('se/monitoring*') || url_is('monitoring*') ? 'active' : '' ?>">
-                        <a class="nav-link dropdown-toggle" data-bs-auto-close="false" href="#" data-bs-toggle="dropdown" role="button" aria-expanded="false">
-                            <span class="nav-link-icon d-md-none d-lg-inline-block">
-                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-tabler icons-tabler-outline icon-tabler-device-desktop-analytics">
-                                    <path stroke="none" d="M0 0h24v24H0z" fill="none" />
-                                    <path d="M3 5a1 1 0 0 1 1 -1h16a1 1 0 0 1 1 1v10a1 1 0 0 1 -1 1h-16a1 1 0 0 1 -1 -1l0 -10" />
-                                    <path d="M7 20h10" />
-                                    <path d="M9 16v4" />
-                                    <path d="M15 16v4" />
-                                    <path d="M9 12v-4" />
-                                    <path d="M12 12v-1" />
-                                    <path d="M15 12v-2" />
-                                </svg>
-                            </span>
-                            <span class="nav-link-title">Monitoring</span>
-                        </a>
-                        <div class="dropdown-menu">
-                            <div class="dropdown-menu-column">
+                <!-- Monitoring -->
+                <li class="nav-item dropdown <?= url_is('peta*') || url_is('se/monitoring*') || url_is('monitoring*') || url_is('monitoring-sel*') || url_is('monitoring-petugas*') || url_is('pengolahan/monitoring') ? 'active' : '' ?>">
+                    <a class="nav-link dropdown-toggle" data-bs-auto-close="false" href="#" data-bs-toggle="dropdown" role="button" aria-expanded="false">
+                        <span class="nav-link-icon d-md-none d-lg-inline-block">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-tabler icons-tabler-outline icon-tabler-device-desktop-analytics">
+                                <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+                                <path d="M3 5a1 1 0 0 1 1 -1h16a1 1 0 0 1 1 1v10a1 1 0 0 1 -1 1h-16a1 1 0 0 1 -1 -1l0 -10" />
+                                <path d="M7 20h10" />
+                                <path d="M9 16v4" />
+                                <path d="M15 16v4" />
+                                <path d="M9 12v-4" />
+                                <path d="M12 12v-1" />
+                                <path d="M15 12v-2" />
+                            </svg>
+                        </span>
+                        <span class="nav-link-title">Monitoring</span>
+                    </a>
+                    <div class="dropdown-menu">
+                        <div class="dropdown-menu-column">
+                            <?php if (session('aktif_role') !== 'mitra'): ?>
                                 <a class="dropdown-item" href="<?= base_url('/peta') ?>">Cakupan Titik Bangunan</a>
                                 <a class="dropdown-item" href="<?= base_url('/se/monitoring') ?>">Monitoring Keseluruhan</a>
-                            </div>
+                            <?php endif; ?>
+                            <a class="dropdown-item" href="<?= base_url('/pengolahan/monitoring') ?>">Monitoring Pengolahan</a>
+                        </div>
+                        <?php if (session('aktif_role') !== 'mitra'): ?>
                             <div class="dropdown-menu-column">
                                 <a class="dropdown-item" href="<?= base_url('/monitoring') ?>">Monitoring Anomali All</a>
                                 <a class="dropdown-item" href="<?= base_url('/monitoring-sel') ?>">Monitoring Anomali Tertentu</a>
                                 <a class="dropdown-item" href="<?= base_url('/monitoring-petugas') ?>">Evaluasi Petugas</a>
                             </div>
-                        </div>
-                    </li>
-                <?php endif; ?>
+                        <?php endif; ?>
+                    </div>
+                </li>
 
                 <!-- Broadcast -->
                 <li class="nav-item <?= url_is('broadcast*') ? 'active' : '' ?>">
@@ -101,7 +104,7 @@
                 <?php endif; ?>
 
                 <!-- Lapangan -->
-                <li class="nav-item dropdown <?= url_is('catatan-perbaikan*') ? 'active' : '' ?>">
+                <li class="nav-item dropdown <?= url_is('catatan-perbaikan*') || url_is('titik-bangunan*') ? 'active' : '' ?>">
                     <a class="nav-link dropdown-toggle" data-bs-auto-close="false" href="#" data-bs-toggle="dropdown" role="button" aria-expanded="false">
                         <span class="nav-link-icon d-md-none d-lg-inline-block">
                             <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-tabler icons-tabler-outline icon-tabler-clipboard-list">
@@ -120,6 +123,35 @@
                         <div class="dropdown-menu-column">
                             <a class="dropdown-item" href="<?= base_url('/catatan-perbaikan') ?>">Catatan Perbaikan</a>
                             <a class="dropdown-item" href="<?= base_url('/titik-bangunan') ?>">Titik Bangunan</a>
+                        </div>
+                    </div>
+                </li>
+
+                <!-- Pengolahan -->
+                <li class="nav-item dropdown <?= (url_is('pengolahan') || url_is('pengolahan/manajemen')) ? 'active' : '' ?>">
+                    <a class="nav-link dropdown-toggle" data-bs-auto-close="false" href="#" data-bs-toggle="dropdown" role="button" aria-expanded="false">
+                        <span class="nav-link-icon d-md-none d-lg-inline-block">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-tabler icons-tabler-outline icon-tabler-adjustments-horizontal">
+                                <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+                                <path d="M14 6m-2 0a2 2 0 1 0 4 0a2 2 0 1 0 -4 0" />
+                                <path d="M4 6l8 0" />
+                                <path d="M16 6l4 0" />
+                                <path d="M8 12m-2 0a2 2 0 1 0 4 0a2 2 0 1 0 -4 0" />
+                                <path d="M4 12l2 0" />
+                                <path d="M10 12l10 0" />
+                                <path d="M17 18m-2 0a2 2 0 1 0 4 0a2 2 0 1 0 -4 0" />
+                                <path d="M4 18l11 0" />
+                                <path d="M19 18l1 0" />
+                            </svg>
+                        </span>
+                        <span class="nav-link-title">Pengolahan</span>
+                    </a>
+                    <div class="dropdown-menu">
+                        <div class="dropdown-menu-column">
+                            <a class="dropdown-item" href="<?= base_url('/pengolahan') ?>">Input Progres Pengolahan</a>
+                            <?php if (in_array(session('aktif_role'), ['superadmin', 'admin'], true)): ?>
+                                <a class="dropdown-item" href="<?= base_url('/pengolahan/manajemen') ?>">Manajemen Pengolahan</a>
+                            <?php endif; ?>
                         </div>
                     </div>
                 </li>

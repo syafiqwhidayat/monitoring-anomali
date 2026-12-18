@@ -7,14 +7,31 @@ class KegiatanCell
     // Fungsi ini akan mengambil data secara mandiri
     public function dropdown()
     {
-        // inisiasi model
         $wilayahTugasModel = new \App\Models\WilayahTugasModel();
         $kegiatanModel = new \App\Models\KegiatanModel();
         $daftar_kegiatan = null;
 
-        // mendapatkan daftar kegiatan aktif
         if (session()->get('aktif_role') == 'mitra') {
             $daftar_kegiatan = $wilayahTugasModel->getKegiatanByUser(auth()->id());
+            try {
+                $pengolahanPetugasModel = new \App\Models\PengolahanPetugasModel();
+                $kegPengolahan = $pengolahanPetugasModel->getKegiatanByUser((int) auth()->id());
+                if (!empty($kegPengolahan)) {
+                    $seen = [];
+                    foreach ($daftar_kegiatan as $kg) {
+                        $seen[(int) $kg['id']] = true;
+                    }
+                    foreach ($kegPengolahan as $kg) {
+                        if (empty($seen[(int) $kg['id']])) {
+                            $daftar_kegiatan[] = $kg;
+                            $seen[(int) $kg['id']] = true;
+                        }
+                    }
+                    usort($daftar_kegiatan, static fn($a, $b) => (int) $b['id'] <=> (int) $a['id']);
+                }
+            } catch (\Throwable $e) {
+                // Tabel pengolahan_petugas belum ada.
+            }
         } else {
             $daftar_kegiatan = $kegiatanModel->getKegiatanDesc();
         }
@@ -32,7 +49,7 @@ class KegiatanCell
 
         return view('layout/cells/dropdown_kegiatan', [
             'daftar_kegiatan' => $daftar_kegiatan,
-            'aktif'           => session()->get('aktif_kegiatan')
+            'aktif'           => session()->get('aktif_kegiatan'),
         ]);
     }
 }

@@ -161,6 +161,22 @@ $routes->group('titik-bangunan', ['filter' => 'activeRole:superadmin,admin,opera
     $routes->get('export-boundary', 'TitikBangunan::exportBoundary');
 });
 
+$routes->group('pengolahan', ['filter' => 'activeRole:superadmin,admin,operator,mitra'], static function ($routes) {
+    $routes->get('/', 'Pengolahan::index');
+    $routes->get('monitoring', 'Pengolahan::monitoring');
+    $routes->get('manajemen', 'Pengolahan::manajemen');
+    $routes->post('status/toggle', 'Pengolahan::toggleStatus');
+});
+$routes->group('pengolahan', ['filter' => 'activeRole:superadmin,admin'], static function ($routes) {
+    $routes->post('jenis/store', 'Pengolahan::storeJenis');
+    $routes->post('petugas/store', 'Pengolahan::storePetugas');
+    $routes->post('petugas/delete', 'Pengolahan::deletePetugas');
+    $routes->post('sampel/generate', 'Pengolahan::generateSampel');
+    $routes->post('sampel/tambah', 'Pengolahan::tambahSampel');
+    $routes->post('sampel/upload', 'Pengolahan::uploadSampel');
+    $routes->post('sampel/update', 'Pengolahan::updateSampel');
+});
+
 $routes->group('user', ['filter' => 'activeRole:superadmin,admin'], static function ($routes) {
     $routes->get('organik', 'ManajUser::list');
     $routes->get('mitra', 'ManajUser::list/1');

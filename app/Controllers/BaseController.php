@@ -55,7 +55,7 @@ abstract class BaseController extends Controller
         parent::initController($request, $response, $logger);
 
         //  memnggunakan base_url
-        helper(['url', 'auth']); // Memuat helper URL
+        helper(['url', 'auth', 'form']); // Memuat helper URL, auth, form
 
         // Preload any models, libraries, etc, here.
 
@@ -69,20 +69,38 @@ abstract class BaseController extends Controller
         if (auth()->loggedIn() && !session()->has('aktif_kegiatan') && !session()->has('aktif_role')) {
             $wilayahTugasModel = new \App\Models\WilayahTugasModel();
             $kegiatanModel = new \App\Models\KegiatanModel();
-            $terbaru = null;      // cek role user. apakah mitra
+            $terbaru = null;
             $daftarKegiatan = null;
-            $isOrganik = str_ends_with(auth()->user()->getIdentities()[0]->secret, "@bps.go.id");
+            $isOrganik = str_ends_with(auth()->user()->getIdentities()[0]->secret, '@bps.go.id');
             session()->set('aktif_role', auth()->user()->getGroups()[0]);
             if (session()->get('aktif_role') == 'mitra') {
                 $daftarKegiatan = $wilayahTugasModel->getKegiatanByUser(auth()->id());
-                $terbaru = $daftarKegiatan[0];
+                try {
+                    $pengolahanPetugasModel = new \App\Models\PengolahanPetugasModel();
+                    $kegPengolahan = $pengolahanPetugasModel->getKegiatanByUser((int) auth()->id());
+                    if (!empty($kegPengolahan)) {
+                        $seen = [];
+                        foreach ($daftarKegiatan as $kg) {
+                            $seen[(int) $kg['id']] = true;
+                        }
+                        foreach ($kegPengolahan as $kg) {
+                            if (empty($seen[(int) $kg['id']])) {
+                                $daftarKegiatan[] = $kg;
+                                $seen[(int) $kg['id']] = true;
+                            }
+                        }
+                        usort($daftarKegiatan, static fn($a, $b) => (int) $b['id'] <=> (int) $a['id']);
+                    }
+                } catch (\Throwable $e) {
+                    // Tabel pengolahan_petugas belum ada (sebelum P2). Abaikan.
+                }
+                $terbaru = $daftarKegiatan[0] ?? null;
             } else {
                 $daftarKegiatan = $kegiatanModel->getKegiatanDesc();
-                $terbaru = $daftarKegiatan[0];
+                $terbaru = $daftarKegiatan[0] ?? null;
             }
 
-            if ($daftarKegiatan) {
-                // Simpan ke session otomatis setelah login
+            if (!empty($daftarKegiatan) && $terbaru) {
                 session()->set('aktif_kegiatan', $terbaru['id']);
                 session()->set('nama_kegiatan', $terbaru['nama']);
                 session()->set('is_rt', $terbaru['is_rt']);
