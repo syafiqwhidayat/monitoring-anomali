@@ -1326,4 +1326,158 @@ class Anom extends BaseController
 
         return view('anomali/pesanList', $data);
     }
+
+    // ===================== Konfirmasi Anomali Desktop (baru, additive) =====================
+
+    private function desktopScope(): array
+    {
+        $role = (string) session('aktif_role');
+        $user = auth()->user();
+        $wilayahKerja = (string) ($user->wilayah_kerja ?? '');
+        if ($role === 'mitra') {
+            return ['mode' => 'mitra', 'kab' => null, 'user_id' => (int) $user->id];
+        }
+        // superadmin / admin-prov (pola existing: 1300) => semua wilayah
+        if ($role === 'superadmin' || $wilayahKerja === '1300' || $wilayahKerja === '') {
+            return ['mode' => 'all', 'kab' => null, 'user_id' => (int) $user->id];
+        }
+        // admin/operator kab-kota
+        return ['mode' => 'kab', 'kab' => $wilayahKerja, 'user_id' => (int) $user->id];
+    }
+
+    public function desktop()
+    {
+        $data['title'] = 'Konfirmasi Anomali Desktop';
+        $idKegiatan = (int) session('aktif_kegiatan');
+        $data['namaKegiatan'] = (string) (session('nama_kegiatan') ?? '');
+        $scope = $this->desktopScope();
+        $data['scopeMode'] = $scope['mode'];
+
+        $data['filterKategori'] = $this->request->getGet('id_kategori') ?? '';
+        $data['filterStatusKonfirmasi'] = $this->request->getGet('status_konfirmasi') ?? 'belum';
+        $data['filterStatusData'] = $this->request->getGet('status_data') ?? '1';
+        $data['filterWilayah'] = $this->request->getGet('wilayah') ?? '';
+        $data['filterQ'] = $this->request->getGet('q') ?? '';
+
+        $data['listKategori'] = $this->anomaliModel->getKdAnomaliByUser() ?? [];
+        // opsi wilayah (kabupaten) sesuai scope
+        try {
+            $db = \Config\Database::connect();
+            if ($scope['mode'] === 'mitra') {
+                $data['listWilayah'] = $db->table('wilayah_tugas wt')
+                    ->select('LEFT(wt.id_wilayah,4) as id, w.nm_kab as nama')
+                    ->join('wilayah w', 'w.id = wt.id_wilayah', 'left')
+                    ->where('wt.id_kegiatan', $idKegiatan)
+                    ->groupStart()->where('wt.id_ppl', $scope['user_id'])->orWhere('wt.id_pml', $scope['user_id'])->orWhere('wt.id_koseka', $scope['user_id'])->groupEnd()
+                    ->groupBy('LEFT(wt.id_wilayah,4), w.nm_kab')->orderBy('w.nm_kab', 'ASC')->get()->getResultArray();
+            } else {
+                $wb = $db->table('wilayah')->select('LEFT(id,4) as id, nm_kab as nama')->where('kd_kab !=', '')->groupBy('LEFT(id,4), nm_kab')->orderBy('nm_kab', 'ASC');
+                if ($scope['mode'] === 'kab' && $scope['kab']) $wb->where('LEFT(id,4)', $scope['kab']);
+                $data['listWilayah'] = $wb->get()->getResultArray();
+            }
+        } catch (\Throwable $e) {
+            $data['listWilayah'] = [];
+        }
+
+        return view('anomali/desktop', $data);
+    }
+
+    public function desktopData()
+    {
+        $idKegiatan = (int) session('aktif_kegiatan');
+        $scope = $this->desktopScope();
+        $page = max(1, (int) ($this->request->getGet('page') ?? 1));
+        $limit = 20;
+        $f = [
+            'id_kegiatan' => $idKegiatan,
+            'mode' => $scope['mode'],
+            'kab' => $scope['kab'],
+            'user_id' => $scope['user_id'],
+            'status_konfirmasi' => (string) ($this->request->getGet('status_konfirmasi') ?? 'belum'),
+            'status_data' => $this->request->getGet('status_data') ?? '1',
+            'id_kategori' => $this->request->getGet('id_kategori') ?? '',
+            'wilayah' => $this->request->getGet('wilayah') ?? '',
+            'q' => $this->request->getGet('q') ?? '',
+            'limit' => $limit,
+            'offset' => ($page - 1) * $limit,
+        ];
+        $res = $this->anomaliModel->getDesktopList($f);
+        return $this->response->setJSON([
+            'status' => 'ok',
+            'rows' => $res['rows'],
+            'total' => $res['total'],
+            'page' => $page,
+            'limit' => $limit,
+        ]);
+    }
+
+    public function desktopDetail($idAssigment = null)
+    {
+        $idKegiatan = (int) session('aktif_kegiatan');
+        $idAssigment = (int) ($idAssigment ?? $this->request->getGet('id_assigment') ?? 0);
+        $idKategori = $this->request->getGet('id_kategori');
+        $idKategori = ($idKategori === '' || $idKategori === null) ? null : (int) $idKategori;
+        if ($idAssigment <= 0) return $this->response->setStatusCode(400)->setJSON(['status' => 'error', 'message' => 'ID assignment tidak valid.']);
+
+        $scope = $this->desktopScope();
+        $data = $this->anomaliModel->getDesktopDetail($idKegiatan, $idAssigment, $idKategori, $scope['mode'], $scope['kab'], $scope['user_id']);
+        if (! $data) return $this->response->setStatusCode(404)->setJSON(['status' => 'error', 'message' => 'Assignment tidak ditemukan / tidak berhak akses.']);
+
+        return $this->response->setJSON(['status' => 'ok'] + $data);
+    }
+
+    public function desktopSimpan()
+    {
+        $idKegiatan = (int) session('aktif_kegiatan');
+        $scope = $this->desktopScope();
+        $idAssigment = (int) ($this->request->getPost('id_assigment') ?? $this->request->getJSON(true)['id_assigment'] ?? 0);
+        $items = $this->request->getPost('items');
+        if ($items === null) {
+            $json = $this->request->getJSON(true);
+            $items = $json['items'] ?? null;
+        }
+        if ($idAssigment <= 0 || ! is_array($items) || count($items) === 0) {
+            return $this->response->setStatusCode(400)->setJSON(['status' => 'error', 'message' => 'Data simpan tidak valid.', 'csrf' => csrf_hash()]);
+        }
+
+        // validasi akses assignment
+        $detail = $this->anomaliModel->getDesktopDetail($idKegiatan, $idAssigment, null, $scope['mode'], $scope['kab'], $scope['user_id']);
+        if (! $detail) return $this->response->setStatusCode(404)->setJSON(['status' => 'error', 'message' => 'Assignment tidak ditemukan / tidak berhak akses.', 'csrf' => csrf_hash()]);
+
+        $allowed = [];
+        foreach ($detail['anomali'] as $a) $allowed[(int) $a['id']] = true;
+
+        $now = date('Y-m-d H:i:s');
+        $updates = [];
+        foreach ($items as $it) {
+            $id = (int) ($it['id'] ?? 0);
+            $konfirmasi = trim((string) ($it['konfirmasi'] ?? ''));
+            $isLap = (int) ($it['is_lap'] ?? 0) ? 1 : 0;
+            if ($id <= 0 || ! isset($allowed[$id])) continue; // skip yang tidak berhak/tdk termasuk assignment
+            if ($konfirmasi === '' || strlen($konfirmasi) < 5) {
+                return $this->response->setStatusCode(422)->setJSON(['status' => 'error', 'message' => 'Konfirmasi minimal 5 karakter untuk anomali yang disimpan.', 'csrf' => csrf_hash()]);
+            }
+            // sanitize ringan konsisten existing
+            if (! preg_match('/^[A-Za-z0-9~!#\$%&\*\-_+=\|:\., \/\n\r()]+$/u', $konfirmasi)) {
+                return $this->response->setStatusCode(422)->setJSON(['status' => 'error', 'message' => 'Konfirmasi mengandung karakter tidak diizinkan.', 'csrf' => csrf_hash()]);
+            }
+            $updates[] = ['id' => $id, 'konfirmasi' => $konfirmasi, 'is_lap' => $isLap, 'date_konfirmasi' => $now];
+        }
+        if (empty($updates)) return $this->response->setStatusCode(400)->setJSON(['status' => 'error', 'message' => 'Tidak ada anomali valid untuk disimpan.']);
+
+        $db = \Config\Database::connect();
+        $db->transStart();
+        foreach ($updates as $u) {
+            $db->table('anomali')->where('id', $u['id'])->update([
+                'konfirmasi' => $u['konfirmasi'],
+                'is_lap' => $u['is_lap'],
+                'date_konfirmasi' => $u['date_konfirmasi'],
+            ]);
+        }
+        $db->transComplete();
+        if (! $db->transStatus()) {
+            return $this->response->setStatusCode(500)->setJSON(['status' => 'error', 'message' => 'Gagal menyimpan konfirmasi.', 'csrf' => csrf_hash()]);
+        }
+        return $this->response->setJSON(['status' => 'ok', 'message' => 'Konfirmasi berhasil disimpan.', 'updated_count' => count($updates), 'csrf' => csrf_hash()]);
+    }
 }

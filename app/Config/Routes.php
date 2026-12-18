@@ -33,6 +33,12 @@ $routes->group('anomali', ['filter' => 'activeRole:superadmin,admin,operator,mit
     $routes->get('get-chat', 'Anom::getChat');
     $routes->post('send-chat', 'Anom::sendChat');
     $routes->get('pesan-list', 'Anom::pesanList');
+
+    // Konfirmasi Anomali Desktop (baru, additive)
+    $routes->get('desktop', 'Anom::desktop');
+    $routes->get('desktop/data', 'Anom::desktopData');
+    $routes->get('desktop/detail/(:num)', 'Anom::desktopDetail/$1');
+    $routes->post('desktop/simpan', 'Anom::desktopSimpan');
 });
 $routes->group('anomali', ['filter' => 'activeRole:superadmin,admin,operator'], static function ($routes) {
     $routes->get('konfirmasiBulk', 'Anom::konfirmasiBulk'); //untuk konfirmasi secara bulk

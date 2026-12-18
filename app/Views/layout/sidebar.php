@@ -178,6 +178,7 @@
                     <div class="dropdown-menu">
                         <div class="dropdown-menu-column">
                             <a class="dropdown-item" href="<?= base_url('/anomali') ?>">Konfirmasi Anomali</a>
+                            <a class="dropdown-item" href="<?= base_url('/anomali/desktop') ?>">Konfirmasi Anomali Desktop</a>
                             <a class="dropdown-item" href="<?= base_url('/anomali/listEdit') ?>">Edit Konfirmasi Anomali</a>
                             <?php if (session('aktif_role') !== 'mitra'): ?>
                                 <a class="dropdown-item" href="<?= base_url('/anomali/konfirmasiBulk') ?>">Konfirmasi Bulk Anomali</a>

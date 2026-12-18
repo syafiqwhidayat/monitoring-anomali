@@ -588,4 +588,100 @@ class AnomaliModel extends Model
 
         return ($data->distinct()->findAll());
     }
+
+    /**
+     * Scope akses desktop (additive, tidak dipakai fitur lama).
+     * mode: all | kab | mitra
+     */
+    private function applyDesktopScope($builder, string $mode, ?string $kab, ?int $userId, int $idKegiatan)
+    {
+        if ($mode === 'kab' && $kab) {
+            $builder->where('LEFT(a.id_wilayah,4)', $kab);
+        } elseif ($mode === 'mitra' && $userId) {
+            $builder->join('wilayah_tugas wt', 'wt.id_wilayah = a.id_wilayah AND wt.id_kegiatan = ' . (int) $idKegiatan, 'inner')
+                ->groupStart()
+                ->where('wt.id_ppl', $userId)
+                ->orWhere('wt.id_pml', $userId)
+                ->orWhere('wt.id_koseka', $userId)
+                ->groupEnd();
+        }
+        return $builder;
+    }
+
+    /** Daftar anomali desktop (paginated). */
+    public function getDesktopList(array $f): array
+    {
+        $idKegiatan = (int) ($f['id_kegiatan'] ?? 0);
+        if ($idKegiatan <= 0) return ['rows' => [], 'total' => 0];
+
+        $b = $this->db->table('anomali a')
+            ->select('a.id, a.id_assigment, a.id_wilayah, a.konfirmasi, a.is_lap, a.is_insert, a.date_konfirmasi, a.isi_fasih, k.kode_anomali, k.detil_anomali, k.flag, k.level_anomali, ass.kd_assigment, ass.nm_krt, ass.nm_art, ass.kd_krt, ass.kd_art, ass.nm_nrt, ass.id_bs, w.nm_kab, w.nm_kec, w.nm_des, w.nm_sls, w.kd_kab, w.kd_kec, w.kd_des, w.kd_sls, w.kd_subsls')
+            ->join('assigment ass', 'ass.id = a.id_assigment', 'left')
+            ->join('kategori_anomali k', 'k.id = a.id_kategori_anomali', 'left')
+            ->join('wilayah w', 'w.id = a.id_wilayah', 'left')
+            ->where('k.id_kegiatan', $idKegiatan)
+            ->where('k.is_show', true);
+
+        $this->applyDesktopScope($b, (string) ($f['mode'] ?? 'all'), $f['kab'] ?? null, isset($f['user_id']) ? (int) $f['user_id'] : null, $idKegiatan);
+
+        $statusKonf = (string) ($f['status_konfirmasi'] ?? 'belum'); // belum|sudah|semua
+        if ($statusKonf === 'belum') {
+            $b->groupStart()->where('a.konfirmasi', null)->orWhere("LENGTH(TRIM(a.konfirmasi)) = 0", null, false)->groupEnd();
+        } elseif ($statusKonf === 'sudah') {
+            $b->where('a.konfirmasi IS NOT NULL', null, false)->where("LENGTH(TRIM(a.konfirmasi)) > 0", null, false);
+        }
+
+        $statusData = $f['status_data'] ?? '1';
+        if ($statusData !== '' && $statusData !== null && $statusData !== 'semua') {
+            $b->where('a.is_insert', (int) $statusData);
+        }
+
+        if (! empty($f['id_kategori'])) $b->where('a.id_kategori_anomali', (int) $f['id_kategori']);
+        if (! empty($f['flag'])) $b->where('k.flag', $f['flag']);
+        if (! empty($f['wilayah'])) $b->like('a.id_wilayah', $f['wilayah'], 'after');
+        if (! empty($f['q'])) {
+            $q = trim((string) $f['q']);
+            $b->groupStart()->like('ass.nm_krt', $q)->orLike('ass.kd_assigment', $q)->orLike('k.kode_anomali', $q)->orLike('ass.nm_art', $q)->groupEnd();
+        }
+
+        $countB = clone $b;
+        $total = (int) $countB->select('COUNT(DISTINCT a.id) AS c', false)->get()->getRow('c');
+
+        $limit = max(1, min(100, (int) ($f['limit'] ?? 20)));
+        $offset = max(0, (int) ($f['offset'] ?? 0));
+        $rows = $b->distinct()->orderBy('a.id_wilayah', 'ASC')->orderBy('ass.kd_assigment', 'ASC')->orderBy('k.kode_anomali', 'ASC')->limit($limit, $offset)->get()->getResultArray();
+
+        return ['rows' => $rows, 'total' => $total];
+    }
+
+    /** Detail assignment + semua anomali untuk modal desktop. */
+    public function getDesktopDetail(int $idKegiatan, int $idAssigment, ?int $idKategori, string $mode, ?string $kab, ?int $userId): ?array
+    {
+        $ab = $this->db->table('assigment ass')
+            ->select('ass.id, ass.id_wilayah, ass.kd_assigment, ass.kd_krt, ass.nm_krt, ass.kd_art, ass.nm_art, ass.kd_nrt, ass.nm_nrt, ass.id_bs, w.nm_kab, w.nm_kec, w.nm_des, w.nm_sls, w.kd_kab, w.kd_kec, w.kd_des, w.kd_sls, w.kd_subsls')
+            ->join('wilayah w', 'w.id = ass.id_wilayah', 'left')
+            ->where('ass.id', $idAssigment)
+            ->where('ass.id_kegiatan', $idKegiatan);
+
+        if ($mode === 'kab' && $kab) {
+            $ab->where('LEFT(ass.id_wilayah,4)', $kab);
+        } elseif ($mode === 'mitra' && $userId) {
+            $ab->join('wilayah_tugas wt', 'wt.id_wilayah = ass.id_wilayah AND wt.id_kegiatan = ' . (int) $idKegiatan, 'inner')
+                ->groupStart()->where('wt.id_ppl', $userId)->orWhere('wt.id_pml', $userId)->orWhere('wt.id_koseka', $userId)->groupEnd()
+                ->distinct();
+        }
+        $ass = $ab->get()->getRowArray();
+        if (! $ass) return null;
+
+        $an = $this->db->table('anomali a')
+            ->select('a.id, a.id_assigment, a.konfirmasi, a.is_lap, a.is_insert, a.date_konfirmasi, a.isi_fasih, k.id AS id_kategori, k.kode_anomali, k.detil_anomali, k.flag, k.level_anomali')
+            ->join('kategori_anomali k', 'k.id = a.id_kategori_anomali', 'left')
+            ->where('a.id_assigment', (string) $idAssigment)
+            ->where('k.id_kegiatan', $idKegiatan)
+            ->where('k.is_show', true);
+        if ($idKategori) $an->where('a.id_kategori_anomali', $idKategori);
+        $anomali = $an->orderBy('k.kode_anomali', 'ASC')->orderBy('a.id', 'ASC')->get()->getResultArray();
+
+        return ['assignment' => $ass, 'anomali' => $anomali];
+    }
 }
