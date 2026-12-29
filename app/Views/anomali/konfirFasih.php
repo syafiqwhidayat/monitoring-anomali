@@ -31,12 +31,13 @@
     <div class="card border-primary mb-3 shadow-sm">
         <div class="card-header bg-primary p-0" id="headingFilter">
             <h2 class="mb-0 w-100">
-                <button class="btn bg-primary text-white w-100 d-flex justify-content-between align-items-center p-3 border-0 rounded-top"
+                <button class="btn bg-primary text-white w-100 d-flex justify-content-between align-items-center p-3 border-0 rounded-top app-filter-toggle"
                     type="button"
                     data-bs-toggle="collapse"
                     data-bs-target="#collapseFilter"
                     aria-expanded="false"
-                    aria-controls="collapseFilter">
+                    aria-controls="collapseFilter"
+                    data-filter-label-custom="1">
                     <span class="fw-bold text-white">
                         <i class="fas fa-filter me-2"></i>Filter Konfirmasi Fasih
                     </span>
@@ -46,7 +47,7 @@
         </div>
 
         <!-- Target Collapse (Default tanpa class 'show' agar dikontrol oleh JS saat load) -->
-        <div id="collapseFilter" class="collapse" aria-labelledby="headingFilter">
+        <div id="collapseFilter" class="collapse app-filter-collapse" aria-labelledby="headingFilter">
             <div class="card-body">
 
                 <!-- FORM FILTER ANDA -->
@@ -152,22 +153,21 @@
     </div>
 
     <div class="card mb-4">
-        <div class="card-header d-flex justify-content-between align-items-center bg-light">
+        <div class="card-header d-flex justify-content-between align-items-center">
             <div>
-                <i class="fas fa-exclamation-triangle text-warning me-1"></i> Total Anomali Memerlukan Perhatian Fasih
+                <h3 class="card-title mb-0"><i class="fas fa-exclamation-triangle text-warning me-1"></i>Total Anomali Memerlukan Perhatian Fasih</h3>
             </div>
             <a href="<?= current_url() . '?' . http_build_query(array_merge($_GET, ['export' => 'excel'])); ?>" class="btn btn-primary btn-sm">
                 <i class="fas fa-file-excel me-1"></i> Download ke Excel
             </a>
         </div>
-        <div class="card-body">
-            <div class="table-responsive">
-                <table class="table table-bordered table-hover align-middle" width="100%" cellspacing="0">
-                    <thead class="table-dark text-center">
-                        <tr>
-                            <th width="3%">No</th>
-                            <th width="15%">Wilayah, PPL & PML</th>
-                            <th width="15%">KRT</th>
+        <div class="table-responsive">
+            <table class="table table-vcenter card-table table-bordered table-hover align-middle" width="100%" cellspacing="0">
+                <thead class="text-center">
+                    <tr>
+                        <th width="3%">No</th>
+                        <th width="15%">Wilayah, PPL & PML</th>
+                        <th width="15%">KRT</th>
                             <th width="15%">ART</th>
                             <th width="8%">Kode Anom</th>
                             <th>Deskripsi Aturan / Rules</th>
@@ -305,14 +305,13 @@
                         <?php endif; ?>
                     </tbody>
                 </table>
-            </div>
-
-            <?php if (!empty($pager)): ?>
-                <div class="d-flex justify-content-center mt-3">
-                    <?= $pager; ?>
-                </div>
-            <?php endif; ?>
         </div>
+
+        <?php if (!empty($pager)): ?>
+            <div class="card-footer d-flex justify-content-center">
+                <?= $pager; ?>
+            </div>
+        <?php endif; ?>
     </div>
 </div>
 
@@ -377,19 +376,7 @@
     document.addEventListener('DOMContentLoaded', function() {
         const csrfToken = '<?= csrf_token() ?>';
         const csrfHash = '<?= csrf_hash() ?>';
-        const collapseElement = document.getElementById('collapseFilter');
-
-        // logic filter
-        if (collapseElement) {
-            // Cek lebar viewport (768px adalah breakpoint md standar Bootstrap)
-            if (window.innerWidth >= 768) {
-                // Jika Desktop (>= 768px), buka accordion secara default
-                collapseElement.classList.add('show');
-            } else {
-                // Jika HP/Mobile (< 768px), pastikan accordion tertutup
-                collapseElement.classList.remove('show');
-            }
-        }
+        // filter collapse handled globally by .app-filter-collapse (desktop open, mobile closed)
 
         // 1. Logic Toggle Is Lap
         document.querySelectorAll('.btn-toggle-lap').forEach(button => {

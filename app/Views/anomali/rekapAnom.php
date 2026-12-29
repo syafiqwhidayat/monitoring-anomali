@@ -11,81 +11,89 @@
         <div class="alert alert-danger"><?= $message; ?></div>
     <?php endif; ?>
 
-    <div class="card mb-4 border-primary">
-        <div class="card-header bg-primary text-white">
-            <i class="fas fa-filter me-1"></i> Panel Filter Monitoring
+    <div class="card mb-4">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <div>
+                <h3 class="card-title mb-0"><i class="bi bi-funnel me-1"></i>Filter</h3>
+                <div class="text-muted small">Saring rekap jawaban anomali</div>
+            </div>
+            <button class="btn btn-sm btn-outline-secondary d-md-none app-filter-toggle" type="button" data-bs-toggle="collapse" data-bs-target="#filterBodyRekapAnom" aria-expanded="false" aria-controls="filterBodyRekapAnom">
+                <i class="bi bi-funnel me-1"></i>Tampilkan Filter
+            </button>
         </div>
-        <div class="card-body">
-            <form method="GET" action="<?= current_url(); ?>" class="row g-3">
-                <div class="col-md-2">
-                    <label class="form-label fw-bold">Level Anomali</label>
-                    <select name="fil-level" class="form-select form-control">
-                        <?php foreach ($listLevel as $lvl): ?>
-                            <option value="<?= $lvl['id']; ?>" <?= ($filterLevel == $lvl['id']) ? 'selected' : ''; ?>>
-                                <?= empty($lvl['id']) ? $lvl['nama'] : 'Level ' . $lvl['id']; ?>
-                            </option>
-                        <?php endforeach; ?>
-                    </select>
-                </div>
+        <div id="filterBodyRekapAnom" class="collapse app-filter-collapse">
+            <div class="card-body">
+                <form method="GET" action="<?= current_url(); ?>" class="row g-3">
+                    <div class="col-md-2">
+                        <label class="form-label fw-bold">Level Anomali</label>
+                        <select name="fil-level" class="form-select form-control">
+                            <?php foreach ($listLevel as $lvl): ?>
+                                <option value="<?= $lvl['id']; ?>" <?= ($filterLevel == $lvl['id']) ? 'selected' : ''; ?>>
+                                    <?= empty($lvl['id']) ? $lvl['nama'] : 'Level ' . $lvl['id']; ?>
+                                </option>
+                            <?php endforeach; ?>
+                        </select>
+                    </div>
 
-                <div class="col-md-2">
-                    <label class="form-label fw-bold">Jenis Kode Anomali</label>
-                    <select name="fil-kategori" class="form-select form-control">
-                        <?php foreach ($listSelKdAnom as $kd): ?>
-                            <option value="<?= $kd['id']; ?>" <?= ($filterKategori == $kd['id']) ? 'selected' : ''; ?>>
-                                <?= $kd['nama']; ?>
-                            </option>
-                        <?php endforeach; ?>
-                    </select>
-                </div>
+                    <div class="col-md-2">
+                        <label class="form-label fw-bold">Jenis Kode Anomali</label>
+                        <select name="fil-kategori" class="form-select form-control">
+                            <?php foreach ($listSelKdAnom as $kd): ?>
+                                <option value="<?= $kd['id']; ?>" <?= ($filterKategori == $kd['id']) ? 'selected' : ''; ?>>
+                                    <?= $kd['nama']; ?>
+                                </option>
+                            <?php endforeach; ?>
+                        </select>
+                    </div>
 
-                <div class="col-md-2">
-                    <label class="form-label fw-bold">Status Konfirmasi</label>
-                    <select name="fil-konfirmasi" class="form-select form-control">
-                        <option value="">-- Semua Jawaban --</option>
-                        <option value="terisi" <?= ($filterKonfirmasi === 'terisi') ? 'selected' : ''; ?>>Hanya yang Sudah Dijawab</option>
-                        <option value="kosong" <?= ($filterKonfirmasi === 'kosong') ? 'selected' : ''; ?>>Belum Ada Jawaban</option>
-                    </select>
-                </div>
+                    <div class="col-md-2">
+                        <label class="form-label fw-bold">Status Konfirmasi</label>
+                        <select name="fil-konfirmasi" class="form-select form-control">
+                            <option value="">-- Semua Jawaban --</option>
+                            <option value="terisi" <?= ($filterKonfirmasi === 'terisi') ? 'selected' : ''; ?>>Hanya yang Sudah Dijawab</option>
+                            <option value="kosong" <?= ($filterKonfirmasi === 'kosong') ? 'selected' : ''; ?>>Belum Ada Jawaban</option>
+                        </select>
+                    </div>
 
-                <div class="col-md-2">
-                    <label class="form-label fw-bold">Status Anomali</label>
-                    <select name="fil-status" class="form-select form-control">
-                        <option value="">-- Semua Status --</option>
-                        <option value="aktif" <?= ($filterStatus === 'aktif') ? 'selected' : ''; ?>>Aktif (Masih Anomali)</option>
-                        <option value="clean" <?= ($filterStatus === 'clean') ? 'selected' : ''; ?>>Clean (Selesai/Lolos)</option>
-                    </select>
-                </div>
+                    <div class="col-md-2">
+                        <label class="form-label fw-bold">Status Anomali</label>
+                        <select name="fil-status" class="form-select form-control">
+                            <option value="">-- Semua Status --</option>
+                            <option value="aktif" <?= ($filterStatus === 'aktif') ? 'selected' : ''; ?>>Aktif (Masih Anomali)</option>
+                            <option value="clean" <?= ($filterStatus === 'clean') ? 'selected' : ''; ?>>Clean (Selesai/Lolos)</option>
+                        </select>
+                    </div>
 
-                <div class="col-md-2">
-                    <label class="form-label fw-bold">Wilayah Kerja</label>
-                    <select name="fil-wilayah" class="form-select form-control" <?= $isKunciWilayah ? 'disabled' : ''; ?>>
-                        <option value="">-- Semua Wilayah --</option>
-                        <?php foreach ($listWilayah as $wil): ?>
-                            <option value="<?= $wil['id']; ?>" <?= ($filterWilayah == $wil['id']) ? 'selected' : ''; ?>>
-                                <?= $wil['id']; ?>
-                            </option>
-                        <?php endforeach; ?>
-                    </select>
-                    <?php if ($isKunciWilayah): ?>
-                        <input type="hidden" name="fil-wilayah" value="<?= $filterWilayah; ?>">
-                    <?php endif; ?>
-                </div>
+                    <div class="col-md-2">
+                        <label class="form-label fw-bold">Wilayah Kerja</label>
+                        <select name="fil-wilayah" class="form-select form-control" <?= $isKunciWilayah ? 'disabled' : ''; ?>>
+                            <option value="">-- Semua Wilayah --</option>
+                            <?php foreach ($listWilayah as $wil): ?>
+                                <option value="<?= $wil['id']; ?>" <?= ($filterWilayah == $wil['id']) ? 'selected' : ''; ?>>
+                                    <?= $wil['id']; ?>
+                                </option>
+                            <?php endforeach; ?>
+                        </select>
+                        <?php if ($isKunciWilayah): ?>
+                            <input type="hidden" name="fil-wilayah" value="<?= $filterWilayah; ?>">
+                        <?php endif; ?>
+                    </div>
 
-                <div class="col-md-2 d-flex align-items-end gap-1">
-                    <button type="submit" class="btn btn-primary w-50">Filter</button>
-                    <a href="<?= current_url(); ?>" class="btn btn-secondary w-50">Reset</a>
-                </div>
-            </form>
+                    <div class="col-md-2 d-flex align-items-end gap-1">
+                        <button type="submit" class="btn btn-primary w-50">Filter</button>
+                        <a href="<?= current_url(); ?>" class="btn btn-secondary w-50">Reset</a>
+                    </div>
+                </form>
+            </div>
         </div>
     </div>
 
     <div class="card mb-4">
-        <div class="card-header d-flex justify-content-between align-items-center bg-light">
+        <div class="card-header d-flex justify-content-between align-items-center">
             <div>
-                <i class="fas fa-list-ol me-1"></i> Matriks Jawaban Terkelompok per Assignment
+                <h3 class="card-title mb-0">Matriks Jawaban Terkelompok per Assignment</h3>
             </div>
-            <div class="d-flex align-items-center gap-2">
+            <div class="d-flex align-items-center gap-2 flex-wrap">
                 <?php $isLarge = ($totalRows ?? 0) > ($xlsxMaxRows ?? 0); ?>
                 <?php if (!$isLarge): ?>
                     <a href="<?= current_url() . '?' . http_build_query(array_merge($_GET, ['export' => 'excel'])); ?>" class="btn btn-primary btn-sm">
@@ -101,22 +109,21 @@
                 </a>
             </div>
         </div>
-        <div class="card-body">
-            <div class="table-responsive">
-                <table class="table table-bordered align-middle" width="100%" cellspacing="0">
-                    <thead class="table-dark text-center">
-                        <tr>
-                            <th width="10%">Kode/Assigment/Roster</th>
-                            <th width="10%">Petugas Lapangan</th>
-                            <th width="10%">Wilayah Kerja</th>
-                            <th width="10%">Kode Anom</th>
-                            <th width="10%">Detil Anom</th>
-                            <th width="10%">Konfirmasi / Jawaban Lapangan</th>
-                            <th width="10%">Status Lap</th>
-                            <th width="10%">Status Insert</th>
-                            <th width="10%">Tanggal Updated</th>
-                        </tr>
-                    </thead>
+        <div class="table-responsive">
+            <table class="table table-vcenter card-table table-bordered table-hover align-middle" width="100%" cellspacing="0">
+                <thead class="text-center">
+                    <tr>
+                        <th width="10%">Kode/Assigment/Roster</th>
+                        <th width="10%">Petugas Lapangan</th>
+                        <th width="10%">Wilayah Kerja</th>
+                        <th width="10%">Kode Anom</th>
+                        <th width="10%">Detil Anom</th>
+                        <th width="10%">Konfirmasi / Jawaban Lapangan</th>
+                        <th width="10%">Status Lap</th>
+                        <th width="10%">Status Insert</th>
+                        <th width="10%">Tanggal Updated</th>
+                    </tr>
+                </thead>
                     <tbody>
                         <?php if (!empty($listAnom) && count($listAnom) > 0): ?>
                             <?php
@@ -203,14 +210,13 @@
                         <?php endif; ?>
                     </tbody>
                 </table>
-            </div>
-
-            <?php if (!empty($pager)): ?>
-                <div class="d-flex justify-content-center mt-3">
-                    <?= $pager; ?>
-                </div>
-            <?php endif; ?>
         </div>
+
+        <?php if (!empty($pager)): ?>
+            <div class="card-footer d-flex justify-content-center">
+                <?= $pager; ?>
+            </div>
+        <?php endif; ?>
     </div>
 </div>
 <?= $this->endSection(); ?>

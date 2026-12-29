@@ -117,7 +117,7 @@
     <div class="row row-cards mb-4">
         <div class="col-12 col-md-7 d-flex flex-column">
             <div class="card border-0 shadow-sm d-flex flex-column">
-                <div class="card-header py-3 bg-light d-flex justify-content-between align-items-center flex-wrap gap-2">
+                <div class="card-header py-3 d-flex justify-content-between align-items-center flex-wrap gap-2">
                     <h3 class="card-title fw-bold text-dark m-0">Sebaran Progres Status Menurut Wilayah</h3>
                     <div class="btn-group h6 m-0">
                         <button type="button" class="btn btn-sm btn-primary" id="btn-bar-all" onclick="switchBarChart('keseluruhan', this)">Keseluruhan</button>
@@ -136,7 +136,7 @@
         </div>
         <div class="col-12 col-md-5 d-flex flex-column">
             <div class="card border-0 shadow-sm h-100 d-flex flex-column">
-                <div class="card-header py-3 bg-light">
+                <div class="card-header py-3">
                     <h3 class="card-title fw-bold text-dark m-0">Tren Kenaikan Progres Per Sesi Upload</h3>
                 </div>
                 <div class="card-body p-3 d-flex flex-column flex-fill">

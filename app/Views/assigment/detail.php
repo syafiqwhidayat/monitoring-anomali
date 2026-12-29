@@ -9,9 +9,9 @@
     </ol>
 
     <div class="card shadow-sm mb-4">
-        <div class="card-header bg-light d-flex justify-content-between align-items-center">
-            <strong><i class="fas fa-address-book me-1"></i> <?= esc($row['nm_krt'] ?? '-'); ?></strong>
-            <span class="badge <?= $row['kd_assigment'] !== null ? 'bg-success' : 'bg-warning text-dark'; ?>">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <strong style="color:#0369A1;"><i class="fas fa-address-book me-1"></i> <?= esc($row['nm_krt'] ?? '-'); ?></strong>
+            <span class="badge" style="background-color: <?= $row['kd_assigment'] !== null ? '#94C11F' : '#EE8911'; ?>; color:#fff;">
                 <?= $row['kd_assigment'] !== null ? 'Match' : 'Unmatch'; ?>
             </span>
         </div>
@@ -28,7 +28,7 @@
                 <dd class="col-sm-9"><?= esc($row['kd_assigment'] ?? '-'); ?></dd>
             </dl>
         </div>
-        <div class="card-footer bg-light d-flex gap-2">
+        <div class="card-footer d-flex gap-2">
             <a href="<?= base_url('/assigment'); ?>" class="btn btn-link px-0">Kembali</a>
             <a href="<?= base_url('/assigment/edit/' . $row['id']); ?>" class="btn btn-outline-primary ms-auto">
                 <i class="fas fa-pen me-1"></i> Edit Nama
@@ -42,17 +42,19 @@
     </div>
 
     <div class="card shadow-sm mb-4">
-        <div class="card-header bg-light">
-            <strong><i class="fas fa-clipboard-list me-1"></i> Catatan Perbaikan</strong>
-            <span class="badge bg-secondary ms-1"><?= count($catatan); ?></span>
+        <div class="card-header">
+            <div>
+                <h3 class="card-title mb-0"><i class="fas fa-clipboard-list me-1 text-primary"></i> Catatan Perbaikan</h3>
+                <div class="text-muted small mt-1"><?= count($catatan); ?> catatan</div>
+            </div>
         </div>
         <div class="card-body p-0">
             <?php if (empty($catatan)): ?>
                 <div class="p-3 text-muted small">Belum ada catatan perbaikan untuk assigment ini.</div>
             <?php else: ?>
                 <div class="table-responsive">
-                    <table class="table table-sm table-striped align-middle mb-0">
-                        <thead class="table-light">
+                    <table class="table table-sm table-vcenter card-table table-striped align-middle mb-0">
+                        <thead class="text-center">
                             <tr>
                                 <th width="8%">Kode</th>
                                 <th>Uraian</th>
@@ -108,17 +110,19 @@
     </div>
 
     <div class="card shadow-sm mb-4">
-        <div class="card-header bg-light">
-            <strong><i class="fas fa-bug me-1"></i> Anomali</strong>
-            <span class="badge bg-secondary ms-1"><?= count($anomali); ?></span>
+        <div class="card-header">
+            <div>
+                <h3 class="card-title mb-0"><i class="fas fa-triangle-exclamation me-1 text-warning"></i> Anomali Aktif Terkait</h3>
+                <div class="text-muted small mt-1"><?= count($anomali); ?> anomali</div>
+            </div>
         </div>
         <div class="card-body p-0">
             <?php if (empty($anomali)): ?>
                 <div class="p-3 text-muted small">Belum ada anomali aktif untuk assigment ini.</div>
             <?php else: ?>
                 <div class="table-responsive">
-                    <table class="table table-sm table-striped align-middle mb-0">
-                        <thead class="table-light">
+                    <table class="table table-sm table-vcenter card-table table-striped align-middle mb-0">
+                        <thead class="text-center">
                             <tr>
                                 <th width="8%">ID</th>
                                 <th width="15%">Kategori</th>

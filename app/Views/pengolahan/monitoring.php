@@ -9,14 +9,14 @@
     <a href="<?= base_url('pengolahan') ?>" class="btn btn-outline-secondary btn-sm">Ke Input Progres</a>
 </div>
 
-<div class="card shadow-sm mb-3" style="border-radius:12px;">
+<div class="card shadow-sm mb-3">
     <div class="card-body">
         <h5 class="mb-1">Rekap per Wilayah & Jenis</h5>
-        <div class="text-muted small mb-3">Ringkasan status dokumen. “Masuk” = total sampel tercatat.</div>
+        <div class="text-muted small mb-3">Ringkasan status dokumen. "Masuk" = total sampel tercatat.</div>
         <?php if (!empty($rekap)): ?>
             <div class="table-responsive">
-                <table class="table table-sm align-middle">
-                    <thead>
+                <table class="table table-sm table-vcenter card-table align-middle">
+                    <thead class="text-center">
                         <tr>
                             <th>Wilayah</th>
                             <th>Jenis</th>
@@ -56,7 +56,7 @@
     </div>
 </div>
 
-<div class="card shadow-sm mb-3" style="border-radius:12px;">
+<div class="card shadow-sm mb-3">
     <div class="card-body">
         <h5 class="mb-1">Capaian Petugas Pengolahan</h5>
         <div class="text-muted small mb-3">Berdasarkan data terakhir tercatat (siapa yang menandai Diolah/Clean pada dokumen). Untuk riwayat cleaning berkali-kali atau timeline per tanggal, masih perlu pengembangan lanjutan (butuh log waktu).</div>

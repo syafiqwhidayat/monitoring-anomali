@@ -48,7 +48,17 @@
     <?php endif; ?>
 
     <!-- filter -->
-    <div class="card mb-3 shadow-sm" style="border-radius: 12px;">
+    <div class="card mb-3 shadow-sm">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <div>
+                <h3 class="card-title mb-0">Filter</h3>
+                <div class="text-muted small">Saring wilayah tugas</div>
+            </div>
+            <button class="btn btn-sm btn-outline-secondary d-md-none app-filter-toggle" type="button" data-bs-toggle="collapse" data-bs-target="#filterBodyWilayahTugas" aria-expanded="false" aria-controls="filterBodyWilayahTugas">
+                <i class="bi bi-funnel me-1"></i>Tampilkan Filter
+            </button>
+        </div>
+        <div id="filterBodyWilayahTugas" class="collapse app-filter-collapse">
         <div class="card-body">
             <form action="<?php base_url('wilayah') ?>" method="get" class="row g-3">
                 <div class="col-md-3">
@@ -78,23 +88,25 @@
                         <?php endforeach; ?>
                     </select>
                 </div>
-                <div class="col-md-4">
+                <div class="col-md-2">
                     <label class="form-label">Cari Nama Mitra/SLS</label>
                     <input type="text" name="sel-keyword" class="form-control" value="<?= $sel_keyword; ?>" placeholder="Ketik nama...">
                 </div>
-                <div class="col-md-2 d-flex align-items-end">
-                    <button class="btn btn-primary w-100">Cari</button>
+                <div class="col-md-1 d-flex align-items-end">
+                    <button class="btn btn-primary w-100"><i class="bi bi-search"></i></button>
                 </div>
             </form>
         </div>
+        </div>
     </div>
+
 
     <!-- isi -->
     <div class="container-xl">
-        <div class="card shadow-sm" style="border-radius: 12px; overflow: hidden;">
+        <div class="card shadow-sm">
             <div class="table-responsive">
                 <table class="table table-vcenter card-table table-hover">
-                    <thead class="bg-light">
+                    <thead class="text-center">
                         <tr>
                             <th>Kab / Kec</th>
                             <th>Desa / Kel</th>

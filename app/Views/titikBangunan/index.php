@@ -110,7 +110,7 @@
 
     <div class="row g-3 tbk-layout">
         <div class="col-12 col-lg-4">
-            <div id="tbk-kartu-kontrol" class="card shadow-sm" style="border-radius: 12px;">
+            <div id="tbk-kartu-kontrol" class="card shadow-sm">
                 <div class="card-body">
                     <label for="sel-subsls" class="form-label fw-semibold">Wilayah Tugas (Sub SLS)</label>
                     <select id="sel-subsls" class="form-select form-select-lg">
@@ -155,7 +155,7 @@
                 </div>
             </div>
 
-            <div id="tbk-kartu-daftar" class="card shadow-sm mt-3" style="border-radius: 12px;">
+            <div id="tbk-kartu-daftar" class="card shadow-sm mt-3">
                 <div class="card-body">
                     <div class="d-flex justify-content-between align-items-center mb-2">
                         <strong>Daftar Titik</strong>
@@ -168,7 +168,7 @@
         </div>
 
         <div class="col-12 col-lg-8">
-            <div id="tbk-kartu-peta" class="card shadow-sm" style="border-radius: 12px;">
+            <div id="tbk-kartu-peta" class="card shadow-sm">
                 <div class="card-body p-2 p-md-3">
                     <div id="map-tbk" role="region" aria-label="Peta titik bangunan"></div>
                     <div id="status-peta" class="small text-muted mt-2"></div>
@@ -176,7 +176,7 @@
             </div>
 
             <?php if ($bolehEkspor ?? false): ?>
-                <div id="tbk-kartu-ekspor" class="card shadow-sm mt-3" style="border-radius: 12px;">
+                <div id="tbk-kartu-ekspor" class="card shadow-sm mt-3">
                     <div class="card-body">
                         <div class="d-flex justify-content-between align-items-center mb-2">
                             <strong>Unduh untuk QGIS</strong>

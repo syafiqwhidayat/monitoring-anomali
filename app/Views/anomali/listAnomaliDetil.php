@@ -31,12 +31,10 @@
 
             <div class="d-flex align-items-center justify-content-between border-bottom pb-2 mb-3 gap-2 flex-wrap">
                 <div class="d-flex align-items-center gap-2 flex-wrap">
+                    <span class="text-muted font-monospace" style="font-size: 0.75rem;">id: anom-<strong class="text-dark"><?= esc($l['id']); ?></strong></span>
                     <span class="badge bg-red-lt text-red font-monospace fw-bold px-2 py-1 rounded" style="font-size: 0.725rem;">
                         <?= esc($l['kdAnom']); ?>
                     </span>
-                    <!-- <span class="text-muted font-monospace text-truncate d-inline-block" style="font-size: 0.75rem; max-width: 150px; @media(min-width:768px){max-width:100%;}" title="<?= esc($l['id']); ?>">
-                        ID: <strong class="text-dark"><?= esc($l['id']); ?></strong>
-                    </span> -->
                 </div>
                 <div id="feedback-<?= $l['id']; ?>" class="small fw-bold text-success" style="font-size: 0.75rem;"></div>
             </div>
@@ -46,7 +44,7 @@
 
                 <div class="row g-3">
                     <div class="col-12 col-lg-5 mb-1">
-                        <label class="text-muted fw-semibold mb-1-5 d-block" style="font-size: 0.75rem;">Deskripsi Anomali Data</label>
+                        <label class="text-muted fw-semibold mb-1-5 d-block" style="font-size: 0.75rem;">Detil Anomali</label>
                         <div class="p-3 rounded-3 h-100" style="background-color: #fdfaf6; border-left: 4px solid #f59e0b; box-shadow: inset 0 0 4px rgba(0,0,0,0.01);">
                             <p class="mb-0 text-dark" style="font-size: 0.825rem; text-align: justify; line-height: 1.5; word-break: break-word;">
                                 <?= esc($l['detilAnom']); ?>
@@ -55,7 +53,7 @@
                     </div>
 
                     <div class="col-12 col-lg-5 mb-1">
-                        <label class="text-muted fw-semibold mb-1-5 d-block" style="font-size: 0.75rem;">Isian Fasih</label>
+                        <label class="text-muted fw-semibold mb-1-5 d-block" style="font-size: 0.75rem;">Data Fasih</label>
                         <div class="p-3 rounded-3 h-100" style="background-color: #f8fafc; border-left: 4px solid #2b6af3; box-shadow: inset 0 0 4px rgba(0,0,0,0.02);">
                             <?php
                             $jsonData = json_decode($l['isi_fasih'] ?? '', true);
@@ -69,8 +67,8 @@
                                         $displayVal = $isNumeric ? number_format((float)$val, 0, ',', '.') : $val;
                                         ?>
                                         <div class="d-flex align-items-center justify-content-between p-2 rounded-2 bg-white border border-light-subtle shadow-sm">
-                                            <span class="text-muted fw-medium" style="font-size: 0.775rem;">
-                                                <i class="bi bi-tag-fill me-1 text-primary opacity-50"></i><?= esc($key); ?>
+                                            <span class="fw-semibold" style="font-size: 0.775rem; color:#0369A1;">
+                                                <i class="bi bi-tag-fill me-1" style="color:#0369A1; opacity:.7;"></i><?= esc($key); ?>
                                             </span>
                                             <span class="<?= $isNumeric ? 'font-monospace fw-bold text-success bg-success-subtle' : 'fw-bold text-dark bg-light border' ?> px-2 py-1 rounded" style="font-size: 0.8rem; letter-spacing: 0.5px;">
                                                 <?= esc($displayVal); ?>
@@ -112,13 +110,9 @@
                         </div>
 
                         <div class="d-grid mt-auto">
-                            <button type="submit" id="submit-button" class="btn btn-emerald submit-button py-2 px-2 text-white fw-bold d-flex align-items-center justify-content-center gap-1 w-100 shadow-xs" style="border-radius: 8px; font-size: 0.8rem; background-color: #0ca678;" data-id="<?= $l['id']; ?>">
-                                <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-device-floppy" width="16" height="16" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" fill="none">
-                                    <path stroke="none" d="M0 0h24v24H0z" fill="none" />
-                                    <path d="M6 4h10l4 4v10a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2v-12a2 2 0 0 1 2 -2" />
-                                    <path d="M12 14m-2 0a2 2 0 1 0 4 0a2 2 0 1 0 -4 0" />
-                                </svg>
-                                Simpan Konfirmasi
+                            <button type="submit" id="submit-button" class="btn submit-button py-2 px-2 text-white fw-bold d-flex align-items-center justify-content-center gap-1 w-100 shadow-xs" style="border-radius: 8px; font-size: 0.8rem; background-color: #EE8911; border-color:#EE8911;" data-id="<?= $l['id']; ?>">
+                                <i class="bi bi-pencil-square"></i>
+                                Ubah Konfirmasi
                             </button>
                         </div>
                     </div>

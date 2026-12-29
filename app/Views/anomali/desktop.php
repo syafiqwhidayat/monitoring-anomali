@@ -2,78 +2,94 @@
 <?= $this->section('content'); ?>
 
 <style>
-  .desk-card{border:1px solid #e6e8eb;border-radius:12px;background:#fff}
-  .anom-item{border:1px solid #e6e8eb;border-radius:10px;padding:12px;margin-bottom:10px;background:#fff8e6}
-  .anom-item.is-answered{background:#ecfdf3;border-color:#b7e4c7}
+  .anom-item{border:1px solid #e6e8eb;border-radius:10px;padding:14px;margin-bottom:12px;background:#fff8e6}
+  .anom-item.is-answered{background:#eefbf3;border-color:#95d5b2}
   .anom-item.is-saved{background:#eefbf3;border-color:#95d5b2}
-  .badge-soft-warn{background:#fff3cd;color:#856404}
-  .badge-soft-ok{background:#d1e7dd;color:#0f5132}
-  .kv-table td{padding:3px 6px;font-size:.8rem;vertical-align:top}
-  .kv-key{color:#64748b;white-space:nowrap;width:35%}
-  .sticky-filters{position:sticky;top:0;z-index:2;background:#f6f8fb;padding-bottom:8px}
+  .badge-soft-warn{background:#fef3c7;color:#92400e}
+  .badge-soft-ok{background:#dcfce7;color:#166534}
+  .kv-table td{padding:4px 6px;font-size:.82rem;vertical-align:top;border-color:#f1f5f9}
+  .kv-key{color:#0369A1;white-space:nowrap;width:35%;font-weight:600}
+  .kv-key-inline{color:#0369A1;font-weight:600}
+  .sticky-filters{position:sticky;top:0;z-index:2;background:#fff;padding-bottom:8px}
 </style>
 
 <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
   <div>
+    <div class="text-muted small mb-1">Anomali</div>
     <h2 class="mb-1">Konfirmasi Anomali Desktop</h2>
-    <div class="text-muted small">Kegiatan: <?= esc($namaKegiatan ?? '-') ?>. Daftar anomali tampil sesuai filter. Klik <b>Buka</b> untuk melihat data assignment & konfirmasi.</div>
+    <div class="text-muted small">Kegiatan: <?= esc($namaKegiatan ?? '-') ?>. Klik baris/<b>Buka</b> untuk melihat data assignment & konfirmasi.</div>
   </div>
 </div>
 
-<div class="desk-card p-3 mb-3">
-  <div class="sticky-filters">
-    <div class="row g-2 align-items-end">
-      <div class="col-12 col-md-3">
-        <label class="form-label small mb-1">Jenis Anomali</label>
-        <select id="fKategori" class="form-select form-select-sm">
-          <option value="">Semua Jenis Anomali</option>
-          <?php foreach (($listKategori ?? []) as $k): ?>
-            <option value="<?= esc($k['id']) ?>" <?= ((string)$filterKategori === (string)$k['id']) ? 'selected' : '' ?>><?= esc(($k['nama'] ?? '') . ' (' . ($k['level'] ?? '') . ')') ?></option>
-          <?php endforeach; ?>
-        </select>
-      </div>
-      <div class="col-6 col-md-2">
-        <label class="form-label small mb-1">Status Konfirmasi</label>
-        <select id="fStatusKonf" class="form-select form-select-sm">
-          <option value="belum" <?= $filterStatusKonfirmasi==='belum'?'selected':'' ?>>Belum dikonfirmasi</option>
-          <option value="sudah" <?= $filterStatusKonfirmasi==='sudah'?'selected':'' ?>>Sudah dikonfirmasi</option>
-          <option value="semua" <?= $filterStatusKonfirmasi==='semua'?'selected':'' ?>>Semua</option>
-        </select>
-      </div>
-      <div class="col-6 col-md-2">
-        <label class="form-label small mb-1">Status Data</label>
-        <select id="fStatusData" class="form-select form-select-sm">
-          <option value="1" <?= (string)$filterStatusData==='1'?'selected':'' ?>>Aktif</option>
-          <option value="0" <?= (string)$filterStatusData==='0'?'selected':'' ?>>Clean</option>
-          <option value="semua" <?= (string)$filterStatusData==='semua'?'selected':'' ?>>Semua</option>
-        </select>
-      </div>
-      <div class="col-12 col-md-2">
-        <label class="form-label small mb-1">Wilayah</label>
-        <select id="fWilayah" class="form-select form-select-sm">
-          <option value="">Semua Wilayah</option>
-          <?php foreach (($listWilayah ?? []) as $w): $wid = (string)($w['id'] ?? ''); ?>
-            <option value="<?= esc($wid) ?>" <?= ((string)$filterWilayah === $wid) ? 'selected' : '' ?>><?= esc($wid . ' - ' . ($w['nama'] ?? '')) ?></option>
-          <?php endforeach; ?>
-        </select>
-      </div>
-      <div class="col-12 col-md-2">
-        <label class="form-label small mb-1">Cari</label>
-        <input id="fQ" class="form-control form-control-sm" value="<?= esc($filterQ) ?>" placeholder="Nama/Kode assignment/anomali">
-      </div>
-      <div class="col-12 col-md-1 d-grid">
-        <button id="btnFilter" class="btn btn-primary btn-sm">Tampilkan</button>
+<div class="card mb-3">
+  <div class="card-header d-flex justify-content-between align-items-center">
+    <div>
+      <h3 class="card-title mb-0">Filter</h3>
+      <div class="text-muted small">Saring daftar anomali</div>
+    </div>
+    <button class="btn btn-sm btn-outline-secondary d-md-none app-filter-toggle" type="button" data-bs-toggle="collapse" data-bs-target="#filterBody" aria-expanded="false" aria-controls="filterBody">
+      <i class="bi bi-funnel me-1"></i>Tampilkan Filter
+    </button>
+  </div>
+  <div id="filterBody" class="collapse app-filter-collapse">
+    <div class="card-body">
+      <div class="row g-2 align-items-end">
+        <div class="col-12 col-md-3">
+          <label class="form-label small mb-1">Jenis Anomali</label>
+          <select id="fKategori" class="form-select form-select-sm">
+            <option value="">Semua Jenis Anomali</option>
+            <?php foreach (($listKategori ?? []) as $k): ?>
+              <option value="<?= esc($k['id']) ?>" <?= ((string)$filterKategori === (string)$k['id']) ? 'selected' : '' ?>><?= esc(($k['nama'] ?? '') . ' (' . ($k['level'] ?? '') . ')') ?></option>
+            <?php endforeach; ?>
+          </select>
+        </div>
+        <div class="col-6 col-md-2">
+          <label class="form-label small mb-1">Status Konfirmasi</label>
+          <select id="fStatusKonf" class="form-select form-select-sm">
+            <option value="belum" <?= $filterStatusKonfirmasi==='belum'?'selected':'' ?>>Belum dikonfirmasi</option>
+            <option value="sudah" <?= $filterStatusKonfirmasi==='sudah'?'selected':'' ?>>Sudah dikonfirmasi</option>
+            <option value="semua" <?= $filterStatusKonfirmasi==='semua'?'selected':'' ?>>Semua</option>
+          </select>
+        </div>
+        <div class="col-6 col-md-2">
+          <label class="form-label small mb-1">Status Data</label>
+          <select id="fStatusData" class="form-select form-select-sm">
+            <option value="1" <?= (string)$filterStatusData==='1'?'selected':'' ?>>Aktif</option>
+            <option value="0" <?= (string)$filterStatusData==='0'?'selected':'' ?>>Clean</option>
+            <option value="semua" <?= (string)$filterStatusData==='semua'?'selected':'' ?>>Semua</option>
+          </select>
+        </div>
+        <div class="col-12 col-md-2">
+          <label class="form-label small mb-1">Wilayah</label>
+          <select id="fWilayah" class="form-select form-select-sm">
+            <option value="">Semua Wilayah</option>
+            <?php foreach (($listWilayah ?? []) as $w): $wid = (string)($w['id'] ?? ''); ?>
+              <option value="<?= esc($wid) ?>" <?= ((string)$filterWilayah === $wid) ? 'selected' : '' ?>><?= esc($wid . ' - ' . ($w['nama'] ?? '')) ?></option>
+            <?php endforeach; ?>
+          </select>
+        </div>
+        <div class="col-12 col-md-2">
+          <label class="form-label small mb-1">Cari</label>
+          <input id="fQ" class="form-control form-control-sm" value="<?= esc($filterQ) ?>" placeholder="Nama/Kode assignment/anomali">
+        </div>
+        <div class="col-12 col-md-1 d-grid">
+          <button id="btnFilter" class="btn btn-primary btn-sm">Tampilkan</button>
+        </div>
       </div>
     </div>
   </div>
+</div>
 
-  <div class="d-flex justify-content-between align-items-center mt-2 mb-2">
-    <div class="small text-muted" id="listInfo">Memuat...</div>
-    <div class="small text-muted">Klik tombol <b>Buka</b> untuk konfirmasi. Edit juga bisa lewat filter Status = Sudah dikonfirmasi.</div>
+<div class="card mb-3">
+  <div class="card-header d-flex justify-content-between align-items-center gap-2 flex-wrap">
+    <div>
+      <h3 class="card-title mb-0">Daftar Anomali</h3>
+      <div class="small text-muted" id="listInfo">Memuat...</div>
+    </div>
+    <div class="small text-muted">Klik baris/tombol <b>Buka</b> untuk konfirmasi.</div>
   </div>
-
-  <div class="table-responsive">
-    <table class="table table-sm table-hover align-middle" style="font-size:.82rem;">
+  <div class="table-responsive d-none d-md-block">
+    <table class="table table-hover align-middle" style="font-size:.85rem;">
       <thead>
         <tr>
           <th>#</th>
@@ -88,7 +104,10 @@
       <tbody id="tblBody"><tr><td colspan="7" class="text-muted">Memuat data...</td></tr></tbody>
     </table>
   </div>
-  <div class="d-flex justify-content-between align-items-center">
+  <div class="d-md-none p-3" id="mobileList">
+    <div class="text-muted small">Memuat data...</div>
+  </div>
+  <div class="card-footer d-flex justify-content-between align-items-center">
     <button class="btn btn-outline-secondary btn-sm" id="btnPrev">Sebelumnya</button>
     <div class="small text-muted" id="pageInfo"></div>
     <button class="btn btn-outline-secondary btn-sm" id="btnNext">Berikutnya</button>
@@ -107,7 +126,7 @@
       </div>
       <div class="modal-body">
         <div id="modalAlert"></div>
-        <div class="desk-card p-3 mb-3" id="assignmentInfo">
+        <div class="card p-3 mb-3" id="assignmentInfo" style="box-shadow:none;">
           <div class="text-muted small">Memuat info assignment...</div>
         </div>
         <div class="mb-2 d-flex justify-content-between align-items-center flex-wrap gap-2">
@@ -116,7 +135,7 @@
         </div>
         <div id="anomList"></div>
       </div>
-      <div class="modal-footer d-flex justify-content-between">
+      <div class="modal-footer d-flex justify-content-between gap-2 flex-wrap">
         <div class="small text-muted" id="saveHint">Isi konfirmasi pada anomali yang ingin disimpan.</div>
         <div class="d-flex gap-2">
           <button type="button" class="btn btn-link" data-bs-dismiss="modal">Batal</button>
@@ -150,6 +169,7 @@
 
   async function loadList(){
     document.getElementById('tblBody').innerHTML = '<tr><td colspan="7" class="text-muted">Memuat data...</td></tr>';
+    document.getElementById('mobileList').innerHTML = '<div class="text-muted small">Memuat data...</div>';
     const res = await fetch(base + '/anomali/desktop/data?' + params(), {headers:{'Accept':'application/json'}});
     const j = await res.json();
     total = j.total || 0; limit = j.limit || 20; page = j.page || 1;
@@ -157,30 +177,63 @@
     const maxPage = Math.max(1, Math.ceil(total/limit));
     document.getElementById('pageInfo').textContent = `Halaman ${page} / ${maxPage}`;
     const rows = j.rows || [];
-    if(!rows.length){ document.getElementById('tblBody').innerHTML = '<tr><td colspan="7" class="text-muted">Tidak ada data.</td></tr>'; return; }
+    if(!rows.length){
+      document.getElementById('tblBody').innerHTML = '<tr><td colspan="7" class="text-muted">Tidak ada data.</td></tr>';
+      document.getElementById('mobileList').innerHTML = '<div class="text-muted small">Tidak ada data.</div>';
+      return;
+    }
     document.getElementById('tblBody').innerHTML = rows.map((r,i)=>{
       const wil = [r.nm_kab,r.nm_kec,r.nm_des,r.nm_sls].filter(Boolean).join(' / ');
       const isi = ringkasIsi(r.isi_fasih);
       const sudah = r.konfirmasi && String(r.konfirmasi).trim().length>0;
       const badge = sudah ? '<span class="badge badge-soft-ok">Sudah</span>' : '<span class="badge badge-soft-warn">Belum</span>';
+      const nama = r.nm_krt || r.nm_art || '-';
       return `<tr class="row-open" data-open-row="${esc(r.id_assigment)}" style="cursor:pointer;">
         <td>${(page-1)*limit+i+1}</td>
         <td><div>${esc(wil||'-')}</div><div class="text-muted small">${esc(r.id_wilayah||'')}</div></td>
-        <td><div class="fw-semibold">${esc(r.kd_assigment||'-')}</div><div>${esc(r.nm_krt||r.nm_art||'-')}</div></td>
-        <td><div class="fw-semibold">${esc(r.kode_anomali||'-')}</div><div class="text-muted small">${esc((r.detil_anomali||'').slice(0,60))}</div></td>
-        <td class="small text-muted">${esc(isi)}</td>
+        <td><div class="fw-semibold" style="color:#2563eb;">${esc(r.kd_assigment||'-')}</div><div class="fw-semibold">${esc(nama)}</div></td>
+        <td><span class="badge bg-red-lt text-red me-1">${esc(r.kode_anomali||'-')}</span><div class="text-muted small mt-1">${esc((r.detil_anomali||'').slice(0,60))}</div></td>
+        <td class="small">${isi}</td>
         <td>${badge}</td>
         <td><button class="btn btn-sm btn-outline-primary" data-open="${esc(r.id_assigment)}">Buka</button></td>
       </tr>`;
     }).join('');
+
+    document.getElementById('mobileList').innerHTML = rows.map((r,i)=>{
+      const wil = [r.nm_kab,r.nm_kec,r.nm_des,r.nm_sls].filter(Boolean).join(' / ');
+      const isi = ringkasIsi(r.isi_fasih);
+      const sudah = r.konfirmasi && String(r.konfirmasi).trim().length>0;
+      const badge = sudah ? '<span class="badge badge-soft-ok">Sudah</span>' : '<span class="badge badge-soft-warn">Belum</span>';
+      const nama = r.nm_krt || r.nm_art || '-';
+      return `<div class="app-mobile-card" data-open-row="${esc(r.id_assigment)}" style="cursor:pointer;">
+        <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+          <div>
+            <div class="fw-semibold" style="color:#2563eb;">${esc(r.kd_assigment||'-')}</div>
+            <div class="fw-semibold">${esc(nama)}</div>
+            <div class="text-muted small">${esc(wil||'-')} • ${esc(r.id_wilayah||'')}</div>
+          </div>
+          ${badge}
+        </div>
+        <div class="mb-2"><span class="badge bg-red-lt text-red me-1">${esc(r.kode_anomali||'-')}</span><span class="small text-muted">${esc((r.detil_anomali||'').slice(0,70))}</span></div>
+        <div class="small mb-2">${isi}</div>
+        <button class="btn btn-sm btn-outline-primary w-100" data-open="${esc(r.id_assigment)}">Buka Konfirmasi</button>
+      </div>`;
+    }).join('');
+
     document.querySelectorAll('[data-open]').forEach(btn=>btn.addEventListener('click', (e)=>{ e.stopPropagation(); openModal(btn.getAttribute('data-open')); }));
-    document.querySelectorAll('[data-open-row]').forEach(tr=>tr.addEventListener('click', ()=>openModal(tr.getAttribute('data-open-row'))));
+    document.querySelectorAll('[data-open-row]').forEach(el=>el.addEventListener('click', ()=>openModal(el.getAttribute('data-open-row'))));
   }
 
   function ringkasIsi(raw){
-    if(!raw) return '-';
-    try{ const obj = JSON.parse(raw); if(obj && typeof obj==='object'){ return Object.entries(obj).slice(0,3).map(([k,v])=>k+': '+v).join(' | '); } }catch(e){}
-    return String(raw).slice(0,80);
+    if(!raw) return '<span class="text-muted">-</span>';
+    try{
+      const obj = JSON.parse(raw);
+      if(obj && typeof obj==='object' && !Array.isArray(obj)){
+        const parts = Object.entries(obj).slice(0,3).map(([k,v])=>`<span class="kv-key-inline">${esc(k)}:</span> <span>${esc(String(v??''))}</span>`);
+        return parts.length ? parts.join('<span class="text-muted"> | </span>') : '<span class="text-muted">-</span>';
+      }
+    }catch(e){}
+    return esc(String(raw).slice(0,80));
   }
 
   function normalizeKeys(items){
@@ -245,7 +298,7 @@
           return `<tr><td class="kv-key">${esc(k)}</td><td>${esc(String(v))}</td></tr>`;
         }).join('') + '</tbody></table>';
       } else {
-        kv = `<div class="small">${esc(it.isi_fasih||'-')}</div>`;
+        kv = `<div class="small p-2">${esc(it.isi_fasih||'-')}</div>`;
       }
       const sudah = it.konfirmasi && String(it.konfirmasi).trim().length>0;
       const isLap = String(it.is_lap||'0')==='1';
@@ -253,23 +306,23 @@
         <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
           <div>
             <span class="badge bg-red-lt text-red me-1">${esc(it.kode_anomali||'-')}</span>
-            <span class="fw-semibold">${esc(it.kode_anomali||'')}</span>
-            <div class="text-muted small">${esc(it.flag||'')} ${it.level_anomali?(' | Level: '+esc(it.level_anomali)) : ''}</div>
+            <span class="fw-semibold">${esc(it.flag||it.kode_anomali||'')}</span>
+            <div class="text-muted small mt-1">${it.level_anomali?('Level: '+esc(it.level_anomali)) : ''}</div>
           </div>
           <span class="badge ${sudah?'badge-soft-ok':'badge-soft-warn'}" data-badge="${it.id}">${sudah?'Sudah dikonfirmasi':'Belum dijawab'}</span>
         </div>
         <div class="mb-2">
           <div class="text-muted small fw-semibold mb-1">Deskripsi Anomali</div>
-          <div class="small" style="white-space:pre-wrap;">${esc(it.detil_anomali||'-')}</div>
+          <div class="small" style="white-space:pre-wrap; line-height:1.55;">${esc(it.detil_anomali||'-')}</div>
         </div>
-        <div class="mb-2">
+        <div class="mb-3">
           <div class="text-muted small fw-semibold mb-1">Data Isian (Fasih)</div>
           <div class="border rounded bg-white p-1">${kv}</div>
         </div>
-        <div class="row g-2">
+        <div class="row g-2 align-items-end">
           <div class="col-md-9">
             <label class="form-label small mb-1">Catatan Konfirmasi</label>
-            <textarea class="form-control form-control-sm" rows="2" data-konfirmasi="${it.id}" placeholder="Tulis konfirmasi (wajib min. 5 karakter jika disimpan)">${esc(it.konfirmasi||'')}</textarea>
+            <textarea class="form-control" rows="2" data-konfirmasi="${it.id}" placeholder="Tulis konfirmasi (wajib min. 5 karakter jika disimpan)">${esc(it.konfirmasi||'')}</textarea>
           </div>
           <div class="col-md-3">
             <label class="form-label small mb-1">Kondisi Lapangan</label>
@@ -363,6 +416,8 @@
       updateSaveBtn();
     }
   }
+
+  // filter collapse handled globally by .app-filter-collapse
 
   document.getElementById('btnFilter').addEventListener('click', ()=>{ page=1; loadList(); });
   document.getElementById('btnPrev').addEventListener('click', ()=>{ if(page>1){ page--; loadList(); } });

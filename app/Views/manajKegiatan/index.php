@@ -21,19 +21,19 @@
         </div>
     <?php endif; ?>
 
-    <div class="card mb-4">
-        <div class="card-header d-flex justify-content-between align-items-center bg-light">
+    <div class="card mb-4 shadow-sm">
+        <div class="card-header d-flex justify-content-between align-items-center">
             <div>
-                <i class="fas fa-list text-primary me-1"></i> Daftar Kegiatan
+                <h3 class="card-title mb-0"><i class="fas fa-list text-primary me-1"></i> Daftar Kegiatan</h3>
             </div>
             <a href="<?= base_url('/manajemen-kegiatan/create'); ?>" class="btn btn-primary btn-sm">
                 <i class="fas fa-plus me-1"></i> Tambah Kegiatan
             </a>
         </div>
-        <div class="card-body">
+        <div class="card-body p-0">
             <div class="table-responsive">
-                <table class="table table-bordered table-hover align-middle" width="100%" cellspacing="0">
-                    <thead class="table-dark text-center">
+                <table class="table table-vcenter card-table table-hover align-middle">
+                    <thead class="text-center">
                         <tr>
                             <th width="5%">No</th>
                             <th width="12%">Kode</th>
@@ -59,7 +59,9 @@
                                     </td>
                                     <td><small><?= esc($row['detil_kegiatan'] ?? '-'); ?></small></td>
                                     <td class="text-center">
-                                        <?= ((int) ($row['is_rt'] ?? 0) === 1) ? '<span class="badge bg-info text-dark">Ya</span>' : '<span class="badge bg-secondary">Tidak</span>'; ?>
+                                        <?= ((int) ($row['is_rt'] ?? 0) === 1)
+                                            ? '<span class="badge" style="background-color:#94C11F;color:#fff;">Ya</span>'
+                                            : '<span class="badge bg-secondary-lt text-secondary">Tidak</span>'; ?>
                                     </td>
                                     <td class="text-center"><?= esc($row['level_wilayah'] ?? '-'); ?></td>
                                     <td class="text-center">

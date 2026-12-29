@@ -1,11 +1,9 @@
 <?= $this->extend('layout/template'); ?>
 
 <?= $this->section('content'); ?>
-<div class="container">
-    <div class="row">
-        <div class="col">
-            <h1>Home</h1>
-        </div>
+<div class="container-xl">
+    <div class="page-header d-print-none mb-3">
+        <h2 class="page-title">Home</h2>
     </div>
 </div>
 

@@ -14,7 +14,7 @@
     </div>
 
     <!-- filter -->
-    <div class="card mb-3 mt-3 shadow-sm" style="border-radius: 12px;">
+    <div class="card mb-3 mt-3 shadow-sm">
         <div class="card-body">
             <form action="<?php base_url('se/ngibar') ?>" method="get" class="row g-3">
                 <div class="col-md-3">
@@ -61,7 +61,7 @@
     <div class="card border-0 shadow-sm">
         <div class="table-responsive">
             <table class="table table-vcenter card-table table-hover">
-                <thead class="bg-light text-muted uppercase small">
+                <thead class="text-muted uppercase small">
                     <tr>
                         <th width="25%">Nama Usaha / Perusahaan</th>
                         <th width="30%">Alamat Lokasi Usaha</th>

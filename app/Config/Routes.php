@@ -257,3 +257,6 @@ $routes->get('set_kegiatan/(:any)', 'Kegiatan::set/$1', ['filter' => 'activeRole
 $routes->get('set_role', 'Admin\UserController::gantiRole', ['filter' => 'activeRole:superadmin,admin,operator,mitra']); // untuk ubah role aktif di header
 $routes->get('profile', 'Admin\UserController::profile');
 $routes->post('profile/update', 'Admin\UserController::updateProfile');
+
+// Preview styling UI (internal)
+$routes->get('style-preview', 'Pages::stylePreview', ['filter' => 'activeRole:superadmin,admin,operator,mitra']);

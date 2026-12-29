@@ -1,10 +1,12 @@
 <?= $this->extend('layout/template'); ?>
 
 <?= $this->section('content'); ?>
-<div class="container" jenis-konf="0">
-    <div class="card card-body">
-        <h1>Konfirmasi Bulk</h1>
-        <p>Akan memberikan jawaban semua anomali yang konfirmasinya masih kosong. Tidak akan mempengaruhi Konfirmasi yang sudah terisi.</p>
+<div class="container-xl" jenis-konf="0">
+    <div class="card shadow-sm mb-3">
+        <div class="card-body">
+            <h1 class="page-title mb-1">Konfirmasi Bulk</h1>
+            <p class="text-muted mb-0">Akan memberikan jawaban semua anomali yang konfirmasinya masih kosong. Tidak akan mempengaruhi Konfirmasi yang sudah terisi.</p>
+        </div>
     </div>
     <?php if (session()->getFlashdata('message')) : ?>
         <div class="alert alert-success alert-dismissible fade show" role="alert">
@@ -15,93 +17,96 @@
 
     <form action="<?= base_url('/anomali/konfirmasiBulk') ?>" method="get">
         <input type="hidden" name="fil-anomali-old" value="<?= $filterAnomali; ?>">
-        <div class="card card-body mb-5 ">
-            <div class="hr-text hr-text-left fs-5 mb-3">Filter Anomali</div>
-            <div class="mb-3">
-                <div class="row g-3">
-                    <div class="col-md-5">
-                        <label class="form-label">Pilih Kode Anomali</label>
-                        <select name="fil-anomali" class="form-select" id="filter-anomali">
-                            <?php foreach ($listKodeAnom as $l): ?>
-                                <option value="<?= $l['id']; ?>" <?= ($l['id'] == $filterAnomali) ? 'selected' : ''; ?>><?= $l['nama']; ?></option>
-                            <?php endforeach; ?>
-                        </select>
-                    </div>
-
-                    <div class="col-md-2 d-flex align-items-end">
-                        <button type="submit" class="btn btn-primary w-100" id="tombolFilterEdit">
-                            <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-filter" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
-                                <path stroke="none" d="M0 0h24v24H0z" fill="none" />
-                                <path d="M4 4h16v2.172a2 2 0 0 1 -.586 1.414l-4.414 4.414v7l-4 2v-8.5l-4.414 -4.414a2 2 0 0 1 -.586 -1.414v-2.172z" />
-                            </svg>
-                            Pilih Anomali
-                        </button>
-                    </div>
-                </div>
-            </div>
-            <?php if (!empty($data)) : ?>
+        <div class="card mb-3">
+            <div class="card-header d-flex justify-content-between align-items-center">
                 <div>
-                    <div class="hr-text hr-text-left fs-5 mb-3">Filter Wilayah</div>
+                    <h3 class="card-title mb-0">Filter</h3>
+                    <div class="text-muted small">Pilih anomali dan wilayah untuk konfirmasi bulk</div>
+                </div>
+                <button class="btn btn-sm btn-outline-secondary d-md-none app-filter-toggle" type="button" data-bs-toggle="collapse" data-bs-target="#filterBodyBulk" aria-expanded="false" aria-controls="filterBodyBulk">
+                    <i class="bi bi-funnel me-1"></i>Tampilkan Filter
+                </button>
+            </div>
+            <div id="filterBodyBulk" class="collapse app-filter-collapse">
+                <div class="card-body">
+                    <div class="hr-text hr-text-left fs-5 mb-3">Filter Anomali</div>
                     <div class="mb-3">
                         <div class="row g-3">
-                            <div class="col-md-3">
-                                <label class="form-label">Kabupaten</label>
-                                <select name="sel-kab" class="form-select">
-                                    <option value="">Semua Kabupaten</option>
-                                    <?php foreach ($list_kab ?? [] as $kab): ?>
-                                        <option value="<?= $kab['id']; ?>" <?= ($sel_kab == $kab['id']) ? 'selected' : ''; ?>><?= $kab['nama']; ?></option>
+                            <div class="col-md-5">
+                                <label class="form-label">Pilih Kode Anomali</label>
+                                <select name="fil-anomali" class="form-select" id="filter-anomali">
+                                    <?php foreach ($listKodeAnom as $l): ?>
+                                        <option value="<?= $l['id']; ?>" <?= ($l['id'] == $filterAnomali) ? 'selected' : ''; ?>><?= $l['nama']; ?></option>
                                     <?php endforeach; ?>
                                 </select>
                             </div>
-                            <div class="col-md-3">
-                                <label class="form-label">Kecamatan</label>
-                                <select name="sel-kec" class="form-select">
-                                    <option value="">Semua Kecamatan</option>
-                                    <?php foreach ($list_kec ?? [] as $kab): ?>
-                                        <option value="<?= $kab['id']; ?>" <?= ($sel_kec == $kab['id']) ? 'selected' : ''; ?>><?= $kab['nama']; ?></option>
-                                    <?php endforeach; ?>
-                                </select>
-                            </div>
-                            <div class="col-md-3">
-                                <label class="form-label">Desa</label>
-                                <select name="sel-des" class="form-select">
-                                    <option value="">Semua Desa</option>
-                                    <?php foreach ($list_des ?? [] as $kab): ?>
-                                        <option value="<?= $kab['id']; ?>" <?= ($sel_des == $kab['id']) ? 'selected' : ''; ?>><?= $kab['nama']; ?></option>
-                                    <?php endforeach; ?>
-                                </select>
-                            </div>
-
                             <div class="col-md-2 d-flex align-items-end">
                                 <button type="submit" class="btn btn-primary w-100" id="tombolFilterEdit">
-                                    <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-filter" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
-                                        <path stroke="none" d="M0 0h24v24H0z" fill="none" />
-                                        <path d="M4 4h16v2.172a2 2 0 0 1 -.586 1.414l-4.414 4.414v7l-4 2v-8.5l-4.414 -4.414a2 2 0 0 1 -.586 -1.414v-2.172z" />
-                                    </svg>
-                                    Pilih Wilayah
+                                    <i class="bi bi-funnel me-1"></i>Pilih Anomali
                                 </button>
                             </div>
                         </div>
                     </div>
+                    <?php if (!empty($data)) : ?>
+                        <div>
+                            <div class="hr-text hr-text-left fs-5 mb-3">Filter Wilayah</div>
+                            <div class="mb-3">
+                                <div class="row g-3">
+                                    <div class="col-md-3">
+                                        <label class="form-label">Kabupaten</label>
+                                        <select name="sel-kab" class="form-select">
+                                            <option value="">Semua Kabupaten</option>
+                                            <?php foreach ($list_kab ?? [] as $kab): ?>
+                                                <option value="<?= $kab['id']; ?>" <?= ($sel_kab == $kab['id']) ? 'selected' : ''; ?>><?= $kab['nama']; ?></option>
+                                            <?php endforeach; ?>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <label class="form-label">Kecamatan</label>
+                                        <select name="sel-kec" class="form-select">
+                                            <option value="">Semua Kecamatan</option>
+                                            <?php foreach ($list_kec ?? [] as $kab): ?>
+                                                <option value="<?= $kab['id']; ?>" <?= ($sel_kec == $kab['id']) ? 'selected' : ''; ?>><?= $kab['nama']; ?></option>
+                                            <?php endforeach; ?>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <label class="form-label">Desa</label>
+                                        <select name="sel-des" class="form-select">
+                                            <option value="">Semua Desa</option>
+                                            <?php foreach ($list_des ?? [] as $kab): ?>
+                                                <option value="<?= $kab['id']; ?>" <?= ($sel_des == $kab['id']) ? 'selected' : ''; ?>><?= $kab['nama']; ?></option>
+                                            <?php endforeach; ?>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-2 d-flex align-items-end">
+                                        <button type="submit" class="btn btn-primary w-100">
+                                            <i class="bi bi-funnel me-1"></i>Pilih Wilayah
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    <?php endif; ?>
                 </div>
-            <?php endif; ?>
+            </div>
         </div>
     </form>
 
     <!-- card isian -->
     <?php if (!empty($data)) : ?>
-        <div class="row row-cards card">
-            <div class="col-12">
-                <div class="card-header">
-                    <h3 class="card-title">
-                        <i class="ti ti-edit-circle me-2 text-primary"></i> Detail & Konfirmasi Bulk Anomali
-                    </h3>
-                    <div class="card-actions">
-                        <span class="badge bg-blue-lt">
-                            <i class="ti ti-database-edit me-1"></i> <?= number_format($jumlah_anomali, 0, ',', '.'); ?> data terdampak
-                        </span>
-                    </div>
+        <div class="card mb-3">
+            <div class="card-header">
+                <h3 class="card-title mb-0">
+                    <i class="ti ti-edit-circle me-2 text-primary"></i> Detail & Konfirmasi Bulk Anomali
+                </h3>
+                <div class="card-actions">
+                    <span class="badge bg-blue-lt">
+                        <i class="ti ti-database-edit me-1"></i> <?= number_format($jumlah_anomali, 0, ',', '.'); ?> data terdampak
+                    </span>
                 </div>
+            </div>
+            <div class="col-12">
                 <div class="card-body">
 
                     <!-- SEKSI INFO: Grid Layout -->

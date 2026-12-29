@@ -1,24 +1,38 @@
 <?= $this->extend('layout/template'); ?>
 
 <?= $this->section('content'); ?>
-<!-- Hero Section: Penjelasan Singkat -->
+<?php
+$role = session('aktif_role') ?? (auth()->loggedIn() ? (auth()->user()->getGroups()[0] ?? '') : '');
+$namaKegiatan = session('nama_kegiatan') ?? '';
+$isAdminLike = in_array($role, ['superadmin', 'admin', 'operator'], true);
+$primaryUrl = $isAdminLike ? base_url('/monitoring') : base_url('/anomali');
+$primaryLabel = $isAdminLike ? 'Buka Monitoring' : 'Konfirmasi Anomali';
+?>
+<!-- Hero Section -->
 <div class="py-5 bg-primary-lt border-bottom">
     <div class="container-xl">
         <div class="row align-items-center g-4">
             <div class="col-lg-7 text-center text-lg-start">
+                <?php if ($namaKegiatan): ?>
+                    <div class="mb-3">
+                        <span class="badge bg-blue-lt text-blue px-3 py-2" style="font-size:.8rem;">
+                            Kegiatan aktif: <?= esc($namaKegiatan); ?>
+                        </span>
+                    </div>
+                <?php endif; ?>
                 <h1 class="display-5 fw-bold mb-3">Monitoring Kualitas Data <br><span class="text-primary">Terintegrasi.</span></h1>
                 <p class="lead text-secondary mb-4">
-                    <strong>SIDIK ANOMALI</strong> adalah sistem untuk mengindetifikasi, mengkonfirmasi dan memastikan kualitas data BPS tetap terjaga.
+                    <strong>SIDIK ANOMALI</strong> adalah sistem untuk mengidentifikasi, mengonfirmasi, dan memastikan kualitas data BPS tetap terjaga.
                 </p>
                 <div class="d-flex flex-column flex-sm-row justify-content-center justify-content-lg-start gap-2">
-                    <a href="/upload" class="btn btn-primary btn-lg px-4 rounded-pill">
-                        Daftar Kegiatan
+                    <a href="<?= $primaryUrl; ?>" class="btn btn-primary btn-lg px-4 rounded-pill">
+                        <?= esc($primaryLabel); ?>
                     </a>
-                    <a href="#tentang" class="btn btn-white btn-lg px-4 rounded-pill">Pelajari Lebih Lanjut</a>
+                    <a href="<?= base_url('/anomali'); ?>" class="btn btn-white btn-lg px-4 rounded-pill">Daftar Anomali</a>
                 </div>
             </div>
-            <div class="col-lg-5 d-none d-lg-block">
-                <img src="<?= base_url('img/logo.png') ?>" alt="Sidik Anomali" class="">
+            <div class="col-lg-5 d-none d-lg-block text-center">
+                <img src="<?= base_url('img/logo.png') ?>" alt="Sidik Anomali" style="max-width: 280px; width: 100%;">
             </div>
         </div>
     </div>
@@ -29,7 +43,7 @@
     <div class="container-xl">
         <div class="row row-cards">
             <div class="col-md-4">
-                <div class="card card-sm">
+                <div class="card card-sm shadow-sm">
                     <div class="card-body">
                         <div class="d-flex align-items-center">
                             <span class="bg-blue text-white avatar avatar-lg">
@@ -40,7 +54,7 @@
                                 </svg>
                             </span>
                             <div class="ms-3">
-                                <div class="h2 fw-bold mb-0"><?= number_format($total_petugas, 0, ',', '.') ?></div>
+                                <div class="h2 fw-bold mb-0"><?= number_format((float) ($total_petugas ?? 0), 0, ',', '.') ?></div>
                                 <div class="text-secondary">Petugas Terdaftar</div>
                             </div>
                         </div>
@@ -48,7 +62,7 @@
                 </div>
             </div>
             <div class="col-md-4">
-                <div class="card card-sm border-0 shadow-sm">
+                <div class="card card-sm shadow-sm">
                     <div class="card-body">
                         <div class="d-flex align-items-center">
                             <span class="bg-green text-white avatar avatar-lg">
@@ -59,7 +73,7 @@
                                 </svg>
                             </span>
                             <div class="ms-3">
-                                <div class="h2 fw-bold mb-0"><?= $total_kegiatan ?></div>
+                                <div class="h2 fw-bold mb-0"><?= number_format((float) ($total_kegiatan ?? 0), 0, ',', '.') ?></div>
                                 <div class="text-secondary">Kegiatan Terdaftar</div>
                             </div>
                         </div>
@@ -67,7 +81,7 @@
                 </div>
             </div>
             <div class="col-md-4">
-                <div class="card card-sm border-red-lt">
+                <div class="card card-sm shadow-sm border-red-lt">
                     <div class="card-body">
                         <div class="d-flex align-items-center">
                             <span class="bg-red text-white avatar avatar-lg">
@@ -79,12 +93,113 @@
                                 </svg>
                             </span>
                             <div class="ms-3">
-                                <div class="h2 fw-bold mb-0"><?= number_format($total_anomali, 0, ',', '.') ?></div>
+                                <div class="h2 fw-bold mb-0"><?= number_format((float) ($total_anomali ?? 0), 0, ',', '.') ?></div>
                                 <div class="text-secondary">Anomali Terdeteksi</div>
                             </div>
                         </div>
                     </div>
                 </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Akses Cepat -->
+<div class="pb-5">
+    <div class="container-xl">
+        <div class="d-flex align-items-center justify-content-between mb-3">
+            <div>
+                <h2 class="h3 mb-1">Akses Cepat</h2>
+                <div class="text-secondary">Menu utama sesuai kebutuhan kerja Anda.</div>
+            </div>
+        </div>
+        <div class="row row-cards">
+            <div class="col-sm-6 col-lg-4">
+                <a class="card card-link shadow-sm h-100" href="<?= base_url('/anomali'); ?>">
+                    <div class="card-body">
+                        <div class="d-flex align-items-center mb-2">
+                            <span class="avatar bg-azure-lt text-azure me-2">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M9 5h-2a2 2 0 0 0 -2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-12a2 2 0 0 0 -2 -2h-2" /><path d="M9 3m0 2a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v0a2 2 0 0 1 -2 2h-2a2 2 0 0 1 -2 -2z" /><path d="M9 14l2 2l4 -4" /></svg>
+                            </span>
+                            <div class="fw-bold">Konfirmasi Anomali</div>
+                        </div>
+                        <div class="text-secondary small">Lihat dan konfirmasi anomali pada kegiatan aktif.</div>
+                    </div>
+                </a>
+            </div>
+
+            <?php if ($isAdminLike): ?>
+            <div class="col-sm-6 col-lg-4">
+                <a class="card card-link shadow-sm h-100" href="<?= base_url('/monitoring'); ?>">
+                    <div class="card-body">
+                        <div class="d-flex align-items-center mb-2">
+                            <span class="avatar bg-green-lt text-green me-2">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M3 12m0 1a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v6a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1z" /><path d="M9 8m0 1a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v10a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1z" /><path d="M15 4m0 1a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v14a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1z" /></svg>
+                            </span>
+                            <div class="fw-bold">Monitoring</div>
+                        </div>
+                        <div class="text-secondary small">Pantau progres konfirmasi, capaian, dan anomali prioritas.</div>
+                    </div>
+                </a>
+            </div>
+            <?php endif; ?>
+
+            <div class="col-sm-6 col-lg-4">
+                <a class="card card-link shadow-sm h-100" href="<?= base_url('/pengolahan'); ?>">
+                    <div class="card-body">
+                        <div class="d-flex align-items-center mb-2">
+                            <span class="avatar bg-orange-lt text-orange me-2">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M14 3v4a1 1 0 0 0 1 1h4" /><path d="M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2z" /><path d="M9 17h6" /><path d="M9 13h6" /></svg>
+                            </span>
+                            <div class="fw-bold">Pengolahan</div>
+                        </div>
+                        <div class="text-secondary small">Input dan pantau progres pengolahan dokumen.</div>
+                    </div>
+                </a>
+            </div>
+
+            <div class="col-sm-6 col-lg-4">
+                <a class="card card-link shadow-sm h-100" href="<?= base_url('/catatan-perbaikan'); ?>">
+                    <div class="card-body">
+                        <div class="d-flex align-items-center mb-2">
+                            <span class="avatar bg-yellow-lt text-yellow me-2">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M5 3m0 2a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v14a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2z" /><path d="M9 7l6 0" /><path d="M9 11l6 0" /><path d="M9 15l4 0" /></svg>
+                            </span>
+                            <div class="fw-bold">Catatan Perbaikan</div>
+                        </div>
+                        <div class="text-secondary small">Catat, tindak lanjuti, dan lihat status perbaikan.</div>
+                    </div>
+                </a>
+            </div>
+
+            <?php if ($isAdminLike): ?>
+            <div class="col-sm-6 col-lg-4">
+                <a class="card card-link shadow-sm h-100" href="<?= base_url('/identifikasi/anades'); ?>">
+                    <div class="card-body">
+                        <div class="d-flex align-items-center mb-2">
+                            <span class="avatar bg-purple-lt text-purple me-2">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M20 11a8.1 8.1 0 0 0 -6.986 -6.918a8.095 8.095 0 0 0 -8.019 3.918" /><path d="M4 13a8.1 8.1 0 0 0 15 3" /><path d="M19 16m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" /><path d="M5 8m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" /><path d="M12 12m-3 0a3 3 0 1 0 6 0a3 3 0 1 0 -6 0" /></svg>
+                            </span>
+                            <div class="fw-bold">Identifikasi</div>
+                        </div>
+                        <div class="text-secondary small">Analisis deskriptif dan kategorikal untuk cek konsistensi data.</div>
+                    </div>
+                </a>
+            </div>
+            <?php endif; ?>
+
+            <div class="col-sm-6 col-lg-4">
+                <a class="card card-link shadow-sm h-100" href="<?= base_url('/broadcast'); ?>">
+                    <div class="card-body">
+                        <div class="d-flex align-items-center mb-2">
+                            <span class="avatar bg-cyan-lt text-cyan me-2">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M10 20v-6h4v6" /><path d="M10 10v-6h4v6" /><path d="M3 10h18" /><path d="M4 10l2 10" /><path d="M18 20l2 -10" /></svg>
+                            </span>
+                            <div class="fw-bold">Broadcast</div>
+                        </div>
+                        <div class="text-secondary small">Lihat pengumuman dan informasi terbaru untuk petugas.</div>
+                    </div>
+                </a>
             </div>
         </div>
     </div>

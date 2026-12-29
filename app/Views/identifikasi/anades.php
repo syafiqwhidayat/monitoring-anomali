@@ -9,14 +9,26 @@
 
 <div class="container" jenis-konf="anades">
     <!-- Header Page -->
-    <div class="card card-body mb-3 shadow-sm">
-        <h1 class="h2 text-primary mb-0"><?= esc($title); ?></h1>
+    <div class="card shadow-sm mb-3">
+        <div class="card-body">
+            <h1 class="h2 text-primary mb-0"><?= esc($title); ?></h1>
+        </div>
     </div>
 
     <!-- Filter Form Utama -->
-    <div class="card card-body mb-3 shadow-sm">
-        <div class="hr-text hr-text-left fs-5 mb-3 fw-bold text-secondary">Parameter Penyaringan Data</div>
-        <form action="<?= current_url(); ?>" method="get">
+    <div class="card mb-3 shadow-sm">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <div>
+                <h3 class="card-title mb-0">Filter</h3>
+                <div class="text-muted small">Parameter penyaringan data</div>
+            </div>
+            <button class="btn btn-sm btn-outline-secondary d-md-none app-filter-toggle" type="button" data-bs-toggle="collapse" data-bs-target="#filterBodyAnades" aria-expanded="false" aria-controls="filterBodyAnades">
+                <i class="bi bi-funnel me-1"></i>Tampilkan Filter
+            </button>
+        </div>
+        <div id="filterBodyAnades" class="collapse app-filter-collapse">
+            <div class="card-body">
+                <form action="<?= current_url(); ?>" method="get">
             <div class="row g-3">
                 <div class="col-md-5">
                     <label class="form-label fw-medium">1. Wilayah Kerja / Kabupaten</label>
@@ -58,36 +70,39 @@
 
                 <div class="col-md-2 d-flex align-items-end">
                     <button type="submit" class="btn btn-primary w-100">
-                        ⚡ Tampilkan Data
+                        <i class="bi bi-funnel me-1"></i>Tampilkan Data
                     </button>
                 </div>
             </div>
         </form>
+            </div>
+        </div>
     </div>
 
     <?php if ($activeAnades): ?>
         <!-- MAIN MONITORING DASHBOARD (HANYA MUNCUL JIKA FILTER AKTIF) -->
-        <div class="card card-body mb-4 shadow-sm">
-            <div class="d-flex justify-content-between align-items-center border-bottom pb-2 mb-3">
+        <div class="card mb-4 shadow-sm">
+            <div class="card-header d-flex justify-content-between align-items-center">
                 <div>
-                    <span class="badge bg-blue text-white font-monospace px-2 py-1 fs-6 me-2"><?= esc($activeAnades['kode_variabel']); ?></span>
+                    <span class="badge bg-blue-lt text-blue font-monospace px-2 py-1 me-2"><?= esc($activeAnades['kode_variabel']); ?></span>
                     <strong class="text-dark fs-5"><?= esc($activeAnades['deskripsi']); ?></strong>
                 </div>
-                <button class="btn btn-sm btn-outline-secondary rounded-pill btn-edit-anades"
+                <button class="btn btn-sm btn-outline-secondary btn-edit-anades"
                     data-id="<?= $activeAnades['id']; ?>"
                     data-kode="<?= esc($activeAnades['kode_variabel']); ?>"
                     data-desc="<?= esc($activeAnades['deskripsi']); ?>"
                     data-anomali="<?= $activeAnades['id_kategori_anomali']; ?>">
-                    ⚙️ Ubah Konfigurasi Variabel
+                    <i class="bi bi-pencil-square me-1"></i>Ubah Konfigurasi Variabel
                 </button>
             </div>
+            <div class="card-body">
 
             <div class="row g-3">
                 <!-- Panel Kiri: Statistik Ringkasan -->
                 <div class="col-md-4">
                     <div class="p-3 border rounded bg-light mb-3">
                         <span class="d-block text-uppercase small text-muted fw-bold mb-2">Statistik Deskriptif</span>
-                        <table class="table table-sm table-bordered bg-white small align-middle mb-0">
+                        <table class="table table-sm table-vcenter card-table table-bordered small align-middle mb-0">
                             <tr>
                                 <td>Batas Bawah (Min)</td>
                                 <td class="fw-bold text-danger text-end"><?= number_format($activeAnades['n_batas_bawah'], 2, ',', '.'); ?></td>
@@ -139,20 +154,27 @@
                     </div>
                 </div>
             </div>
+            </div>
         </div>
 
         <!-- TABEL DATA ANOMALI YANG TERTAUT -->
-        <div class="card card-body shadow-sm">
-            <div class="hr-text hr-text-left fs-5 mb-3 fw-bold text-danger">Daftar Sampel Record Temuan Anomali</div>
+        <div class="card shadow-sm mb-4">
+            <div class="card-header">
+                <div>
+                    <h3 class="card-title mb-0">Daftar Sampel Record Temuan Anomali</h3>
+                    <?php if ($activeAnades['id_kategori_anomali']): ?>
+                        <div class="text-muted small mt-1">
+                            <span class="badge bg-red-lt text-red font-monospace">[<?= esc($activeAnades['kode_anomali']); ?>]</span>
+                            <?= esc($activeAnades['detil_anomali']); ?>
+                        </div>
+                    <?php endif; ?>
+                </div>
+            </div>
 
             <?php if ($activeAnades['id_kategori_anomali']): ?>
-                <div class="alert alert-info py-2 mb-3">
-                    <span class="badge bg-red text-white font-monospace">[<?= esc($activeAnades['kode_anomali']); ?>]</span> - <?= esc($activeAnades['detil_anomali']); ?>
-                </div>
-
                 <div class="table-responsive">
-                    <table class="table table-sm table-striped table-hover table-bordered align-middle small">
-                        <thead class="table-dark text-center">
+                    <table class="table table-vcenter card-table table-striped table-hover table-bordered align-middle small">
+                        <thead class="text-center">
                             <tr>
                                 <th style="width: 5%">No</th>
                                 <th style="width: 10%">ID Wilayah</th>
@@ -168,7 +190,7 @@
                         <tbody>
                             <?php if (empty($listAnomaliSampel)): ?>
                                 <tr>
-                                    <td colspan="8" class="text-center text-muted fst-italic py-3">Tidak ditemukan sampel anomali data untuk wilayah ini. Semuanya clean! ✨</td>
+                                    <td colspan="8" class="text-center text-muted fst-italic py-3">Tidak ditemukan sampel anomali data untuk wilayah ini. Semuanya clean.</td>
                                 </tr>
                             <?php else: ?>
                                 <?php
@@ -210,16 +232,17 @@
                     </table>
                 </div>
 
-                <!-- Blok Pagination -->
                 <?php if (!empty($pager)): ?>
-                    <div class="d-flex justify-content-center mt-3">
+                    <div class="card-footer d-flex justify-content-center">
                         <?= $pager; ?>
                     </div>
                 <?php endif; ?>
 
             <?php else: ?>
-                <div class="alert alert-warning mb-0">
-                    ⚠️ Belum ada kategori anomali yang ditautkan ke variabel ini. Data rincian individu tidak dapat dirender.
+                <div class="card-body">
+                    <div class="alert alert-warning mb-0">
+                        Belum ada kategori anomali yang ditautkan ke variabel ini. Data rincian individu tidak dapat dirender.
+                    </div>
                 </div>
             <?php endif; ?>
         </div>
@@ -423,9 +446,11 @@
 
     <?php else: ?>
         <!-- State Awal saat filter belum di-submit -->
-        <div class="card card-body text-center py-5 shadow-sm bg-light text-muted">
-            <div class="mb-2" style="font-size: 2.5rem;">📊</div>
-            <h5>Silakan tentukan Wilayah dan Variabel terlebih dahulu untuk memuat Analisis Deskriptif & Tabel Detil Kasus Anomali.</h5>
+        <div class="card shadow-sm text-muted">
+            <div class="card-body text-center py-5">
+                <div class="mb-3 text-primary" style="font-size: 2.5rem;"><i class="bi bi-bar-chart-line"></i></div>
+                <h5 class="fw-semibold">Silakan tentukan Wilayah dan Variabel terlebih dahulu untuk memuat Analisis Deskriptif & Tabel Detil Kasus Anomali.</h5>
+            </div>
         </div>
     <?php endif; ?>
 </div>
@@ -435,7 +460,7 @@
     <div class="modal-dialog modal-dialog-centered">
         <form id="formEditAnades" class="modal-content shadow-lg border-0">
             <div class="modal-header">
-                <h5 class="modal-title fw-bold">⚙️ Edit Parameter Variabel</h5>
+                <h5 class="modal-title fw-bold"><i class="bi bi-pencil-square me-1 text-warning"></i>Edit Parameter Variabel</h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body">
@@ -499,10 +524,10 @@
 
             if (status === true || status === 'success') {
                 $toastEl.addClass('bg-success text-white');
-                $icon.html('✅');
+                $icon.html('<i class="bi bi-check-circle-fill"></i>');
             } else {
                 $toastEl.addClass('bg-danger text-white');
-                $icon.html('❌');
+                $icon.html('<i class="bi bi-exclamation-triangle-fill"></i>');
             }
 
             $('#toastMessage').text(message);

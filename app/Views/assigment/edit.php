@@ -42,8 +42,11 @@
 
     <div class="row row-cards">
         <div class="col-md-8">
-            <form action="<?= base_url('/assigment/update/' . $row['id']); ?>" method="post" class="card shadow-sm" style="border-radius: 12px;">
+            <form action="<?= base_url('/assigment/update/' . $row['id']); ?>" method="post" class="card shadow-sm">
                 <?= csrf_field(); ?>
+                <div class="card-header">
+                    <h3 class="card-title mb-0">Edit Nama KRT</h3>
+                </div>
                 <div class="card-body">
                     <div class="mb-3">
                         <label class="form-label">Wilayah</label>
@@ -79,7 +82,7 @@
                     <?php endif; ?>
                 </div>
 
-                <div class="card-footer text-end bg-light">
+                <div class="card-footer text-end">
                     <div class="d-flex">
                         <a href="<?= base_url('/assigment'); ?>" class="btn btn-link">Batal</a>
                         <button type="submit" class="btn btn-primary ms-auto">

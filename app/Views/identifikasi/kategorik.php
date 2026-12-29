@@ -13,20 +13,32 @@
 <div class="container" jenis-konf="analisis-kategorikal">
 
     <!-- 1. TITLE HEADER -->
-    <div class="card card-body mb-3 shadow-sm border-0 bg-primary text-white">
-        <div class="d-flex align-items-center">
-            <span class="me-3 fs-2">📊</span>
-            <div>
-                <h1 class="h3 mb-1 text-white fw-bold">Analisis Statistik Kategorikal</h1>
-                <p class="mb-0 small opacity-75">Validasi sebaran frekuensi, matrix hubungan, dan konsistensi isian variabel bertipe kategori.</p>
+    <div class="card shadow-sm border-0 bg-primary text-white mb-3">
+        <div class="card-body">
+            <div class="d-flex align-items-center">
+                <span class="me-3 fs-2"><i class="bi bi-bar-chart-steps"></i></span>
+                <div>
+                    <h1 class="h3 mb-1 text-white fw-bold">Analisis Statistik Kategorikal</h1>
+                    <p class="mb-0 small opacity-75">Validasi sebaran frekuensi, matrix hubungan, dan konsistensi isian variabel bertipe kategori.</p>
+                </div>
             </div>
         </div>
     </div>
 
     <!-- 2. PARAMETER FILTER SELECTION -->
-    <div class="card card-body mb-3 shadow-sm border-light">
-        <div class="hr-text hr-text-left fs-5 mb-3 fw-bold text-secondary">Parameter Penyaringan Data</div>
-        <form action="<?= current_url(); ?>" method="get">
+    <div class="card mb-3 shadow-sm border-light">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <div>
+                <h3 class="card-title mb-0">Filter</h3>
+                <div class="text-muted small">Parameter penyaringan data</div>
+            </div>
+            <button class="btn btn-sm btn-outline-secondary d-md-none app-filter-toggle" type="button" data-bs-toggle="collapse" data-bs-target="#filterBodyKategorik" aria-expanded="false" aria-controls="filterBodyKategorik">
+                <i class="bi bi-funnel me-1"></i>Tampilkan Filter
+            </button>
+        </div>
+        <div id="filterBodyKategorik" class="collapse app-filter-collapse">
+            <div class="card-body">
+                <form action="<?= current_url(); ?>" method="get">
             <div class="row g-3">
                 <!-- Filter Wilayah Kerja -->
                 <div class="col-md-5">
@@ -71,82 +83,78 @@
                 <!-- Aksi Eksekusi Form -->
                 <div class="col-md-2 d-flex align-items-end">
                     <button type="submit" class="btn btn-primary w-100 py-2 fw-semibold">
-                        🔎 Tampilkan Data
+                        <i class="bi bi-funnel me-1"></i>Tampilkan Data
                     </button>
                 </div>
             </div>
         </form>
+            </div>
+        </div>
     </div>
 
     <?php if ($activeKategori): ?>
 
         <!-- HEADER VARIABEL INFORMASI -->
-        <div class="card card-body mb-3 border-light shadow-sm bg-light">
+        <div class="card shadow-sm mb-3 border-light bg-light">
+            <div class="card-body">
             <div class="d-flex justify-content-between align-items-center">
                 <div>
                     <div>
-                        <span class="badge bg-blue text-white font-monospace px-2 py-1 fs-6 me-2"><?= esc($activeKategori['kode_variabel']); ?></span>
+                        <span class="badge bg-blue-lt text-blue font-monospace px-2 py-1 me-2"><?= esc($activeKategori['kode_variabel']); ?></span>
                         <span class="badge ms-2 text-uppercase"><?= esc($activeKategori['jenis']); ?>-variabel</span>
                     </div>
                     <strong class="text-dark fs-5">Deskripsi Variabel: </strong>
                     <strong class="text-dark fs-5"><?= esc($activeKategori['deskripsi']); ?></strong>
                 </div>
                 <div>
-                    <button class="btn btn-sm btn-outline-primary rounded-pill btn-edit-kategori"
+                    <button class="btn btn-sm btn-outline-secondary btn-edit-kategori"
                         data-id="<?= $activeKategori['id']; ?>"
                         data-kode="<?= esc($activeKategori['kode_variabel']); ?>"
                         data-desc="<?= esc($activeKategori['deskripsi']); ?>"
-                        data-anomali="<?= $activeKategori['id_kategori_anomali']; ?>">
-                        ⚙️ Tautkan Aturan Anomali
-                    </button>
+                        data-anomali="<?= $activeKategori['id_kategori_anomali']; ?><i class="bi bi-link-45deg me-1"></i>Tautkan Aturan Anomali</button>
                 </div>
             </div>
 
             <!-- 3. VISUALISASI DYNAMIC CHART -->
-            <div class="card card-body mb-3 shadow-sm border-light">
-                <div class="hr-text hr-text-left fs-5 mb-3 fw-bold text-primary">Visualisasi Distribusi Struktur Kategori</div>
-                <div class="p-2 border rounded bg-white">
-                    <div style="position: relative; min-height: 50vh; width: 100%;">
-                        <canvas id="kategorical_distribution_chart"></canvas>
+            <div class="card mb-3 shadow-sm border-light">
+                <div class="card-header"><h3 class="card-title mb-0">Visualisasi Distribusi Struktur Kategori</h3></div>
+                <div class="card-body">
+                    <div class="p-2 border rounded bg-white">
+                        <div style="position: relative; min-height: 50vh; width: 100%;">
+                            <canvas id="kategorical_distribution_chart"></canvas>
+                        </div>
                     </div>
-                </div>
-                <div class="text-muted small mt-2">
-                    ℹ️ <em>Tipe grafik otomatis menyesuaikan struktur data:
-                        <strong><?= $activeKategori['jenis'] == 'mono' ? 'Horizontal Bar Chart (1D)' : ($activeKategori['jenis'] == 'dwi' ? 'Matrix Heatmap (2D)' : 'Sankey Flow Diagram (Multi)'); ?></strong>.</em>
+                    <div class="text-muted small mt-2">
+                        <em>Tipe grafik otomatis menyesuaikan struktur data:
+                            <strong><?= $activeKategori['jenis'] == 'mono' ? 'Horizontal Bar Chart (1D)' : ($activeKategori['jenis'] == 'dwi' ? 'Matrix Heatmap (2D)' : 'Sankey Flow Diagram (Multi)'); ?></strong>.</em>
+                    </div>
                 </div>
             </div>
 
             <!-- 4. AUTOMATED AI INSIGHTS KESIMPULAN -->
             <?php if ($activeKategori['id_kategori_anomali']): ?>
-                <div class="card card-body mb-3 border-left-purple shadow-sm bg-gradient-light">
-                    <div class="d-flex align-items-center mb-2">
-                        <span class="me-2 fs-4">🤖</span>
-                        <h5 class="mb-0 fw-bold text-purple">Kesimpulan Konfirmasi Anomali AI</h5>
+                <div class="card mb-3 shadow-sm" style="border-left:4px solid #7c3aed;">
+                    <div class="card-header d-flex align-items-center gap-2">
+                        <i class="bi bi-robot" style="color:#7c3aed; font-size:1.1rem;"></i>
+                        <h3 class="card-title mb-0">Kesimpulan Konfirmasi Anomali</h3>
+                        <span class="badge ai-badge">AI</span>
                     </div>
-                    <div class="bg-purple-minimal p-3 rounded border border-purple-subtle" style="background-color: #fdfcff;">
+                    <div class="card-body">
                         <?php if (!empty($kesimpulan['hasil_kesimpulan'])): ?>
-                            <div class="text-dark markdown-ai-output" style="line-height: 1.7; white-space: pre-line;">
+                            <div class="text-dark" style="line-height: 1.7; white-space: pre-line;">
                                 <?php
-                                // Jika teks AI digabung dalam satu baris panjang dengan pemisah ' * ', pecah manual agar menjadi enter asli
                                 $cleanText = str_replace(' * ', "\n* ", $kesimpulan['hasil_kesimpulan']);
                                 echo nl2br(esc($cleanText));
                                 ?>
                             </div>
                         <?php else: ?>
                             <div class="text-center py-3 text-muted">
-                                <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-exclamation-circle text-warning mb-2" width="40" height="40" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
-                                    <path stroke="none" d="M0 0h24v24H0z" fill="none"></path>
-                                    <path d="M12 12m-9 0a9 9 0 1 0 18 0a9 9 0 1 0 -18 0"></path>
-                                    <path d="M12 9v4"></path>
-                                    <path d="M12 16v.01"></path>
-                                </svg>
-                                <p class="m-0 font-weight-medium text-secondary">
-                                    Tidak ada kesimpulan untuk kategori anomali dan wilayah ini.
-                                </p>
+                                <div class="mb-2" style="font-size:1.6rem;color:#7c3aed;"><i class="bi bi-robot"></i></div>
+                                <p class="m-0 fw-medium text-secondary">Tidak ada kesimpulan untuk kategori anomali dan wilayah ini.</p>
                                 <?php if (isset($kesimpulan['is_request']) && $kesimpulan['is_request'] == 1): ?>
-                                    <small class="text-purple d-block mt-1">
+                                    <small class="d-block mt-2" style="color:#7c3aed;">
                                         <span class="spinner-border spinner-border-sm me-1" role="status"></span>
-                                        Antrean sistem aktif: Model AI akan menghasilkan kesimpulan peda besok...
+                                        Antrean sistem aktif: model AI akan menghasilkan kesimpulan pada besok.
                                     </small>
                                 <?php endif; ?>
                             </div>
@@ -156,22 +164,23 @@
             <?php endif; ?>
 
             <!-- 5. TABEL TEMUAN KASUS ANOMALI LAPANGAN -->
-            <div class="card card-body shadow-sm border-light">
-                <div class="hr-text hr-text-left fs-5 mb-3 fw-bold text-danger">Daftar Temuan Kasus Anomali Lapangan</div>
+            <div class="card shadow-sm border-light mb-3">
+                <div class="card-header"><h3 class="card-title mb-0">Daftar Temuan Kasus Anomali Lapangan</h3></div>
 
                 <?php if ($activeKategori['id_kategori_anomali']): ?>
-                    <!-- Panel Indikator Aturan Anomali yang Mengikat -->
-                    <div class="alert alert-danger-lt border-danger-subtle mb-3 d-flex align-items-start">
-                        <span class="me-2 fs-4">⚠️</span>
-                        <div>
-                            <span class="fw-bold d-block text-danger mb-1">Terikat Batasan Rule: [<?= esc($activeKategori['kode_anomali']); ?>] <?= esc($activeKategori['definisi_anomali']); ?></span>
-                            <span class="small text-muted"><?= esc($activeKategori['detil_anomali']); ?></span>
+                    <div class="card-body">
+                        <div class="alert alert-warning mb-0 d-flex align-items-start gap-2">
+                            <i class="bi bi-exclamation-triangle-fill text-warning mt-1"></i>
+                            <div>
+                                <span class="fw-bold d-block text-danger mb-1">Terikat Batasan Rule: [<?= esc($activeKategori['kode_anomali']); ?>] <?= esc($activeKategori['definisi_anomali']); ?></span>
+                                <span class="small text-muted"><?= esc($activeKategori['detil_anomali']); ?></span>
+                            </div>
                         </div>
                     </div>
 
                     <div class="table-responsive">
-                        <table class="table table-sm table-striped table-hover table-bordered align-middle small">
-                            <thead class="table-dark text-center">
+                        <table class="table table-vcenter card-table table-striped table-hover table-bordered align-middle small">
+                            <thead class="text-center">
                                 <tr>
                                     <th style="width: 5%">No</th>
                                     <th style="width: 10%">ID Wilayah</th>
@@ -187,7 +196,7 @@
                             <tbody>
                                 <?php if (empty($listAnomaliSampel)): ?>
                                     <tr>
-                                        <td colspan="8" class="text-center text-muted fst-italic py-3">Tidak ditemukan sampel anomali data untuk wilayah ini. Semuanya clean! ✨</td>
+                                        <td colspan="8" class="text-center text-muted fst-italic py-3">Tidak ditemukan sampel anomali data untuk wilayah ini. Semuanya clean.</td>
                                     </tr>
                                 <?php else: ?>
                                     <?php
@@ -229,16 +238,17 @@
                         </table>
                     </div>
 
-                    <!-- Kontrol Pagination links -->
                     <?php if (!empty($pager)): ?>
-                        <div class="d-flex justify-content-center mt-3">
+                        <div class="card-footer d-flex justify-content-center">
                             <?= $pager; ?>
                         </div>
                     <?php endif; ?>
 
                 <?php else: ?>
-                    <div class="alert alert-warning mb-0 text-center py-3">
-                        ⚠️ Parameter Variabel ini belum ditautkan dengan <strong>ID Kategori Anomali</strong> sistem. Sila klik tombol hubungkan konfigurasi untuk memetakan penanganan.
+                    <div class="card-body">
+                        <div class="alert alert-warning mb-0 text-center py-3">
+                            Parameter variabel ini belum ditautkan dengan <strong>ID Kategori Anomali</strong>. Klik tombol "Tautkan Aturan Anomali" untuk memetakan penanganan.
+                        </div>
                     </div>
                 <?php endif; ?>
             </div>
@@ -378,12 +388,15 @@
 
         <?php else: ?>
             <!-- EMPTY BLANK BLOK STATE -->
-            <div class="card card-body text-center py-5 shadow-sm border-light bg-light text-muted">
-                <div class="mb-3 fs-1">📌</div>
-                <h5 class="fw-bold text-dark">Data Belum Dimuat</h5>
-                <p class="small mb-0 mx-auto" style="max-width: 480px;">Silakan tentukan target Wilayah Kerja dan Kode Variabel Kategori pada dropdown filter di atas untuk menganalisis inkonsistensi struktur rekaman sektoral.</p>
+            <div class="card shadow-sm border-light bg-light text-muted">
+                <div class="card-body text-center py-5">
+                    <div class="mb-3 fs-1 text-primary"><i class="bi bi-bar-chart-steps"></i></div>
+                    <h5 class="fw-bold text-dark">Data Belum Dimuat</h5>
+                    <p class="small mb-0 mx-auto" style="max-width: 480px;">Silakan tentukan target Wilayah Kerja dan Kode Variabel Kategori pada dropdown filter di atas untuk menganalisis inkonsistensi struktur rekaman sektoral.</p>
+                </div>
             </div>
         <?php endif; ?>
+            </div>
         </div>
 
         <!-- CONTAINER MODAL BOX INTERAKTIF -->
@@ -391,7 +404,7 @@
             <div class="modal-dialog modal-dialog-centered">
                 <form id="formActionKategori" class="modal-content border-0 shadow-lg">
                     <div class="modal-header bg-light">
-                        <h5 class="modal-title fw-bold text-dark">⚙️ Hubungkan Variabel ke Aturan Anomali</h5>
+                        <h5 class="modal-title fw-bold text-dark">Ã¢Å¡â„¢Ã¯Â¸Â Hubungkan Variabel ke Aturan Anomali</h5>
                         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                     </div>
                     <div class="modal-body">
@@ -451,10 +464,10 @@
                     $toast.removeClass('bg-success bg-danger text-white');
                     if (success) {
                         $toast.addClass('bg-success text-white');
-                        $('#toastIconElement').html('✅');
+                        $('#toastIconElement').html('Ã¢Å“â€¦');
                     } else {
                         $toast.addClass('bg-danger text-white');
-                        $('#toastIconElement').html('❌');
+                        $('#toastIconElement').html('Ã¢ÂÅ’');
                     }
                     $('#toastMessageElement').text(statusMessage);
                     systemBootstrapToast.show();

@@ -100,7 +100,7 @@
         <!-- sisi kanan -->
         <div class="col-12 col-md-5 d-flex flex-column">
             <div class="card border-0 shadow-sm h-100 d-flex flex-column">
-                <div class="card-header py-3 bg-light d-flex justify-content-between align-items-center">
+                <div class="card-header py-3 d-flex justify-content-between align-items-center">
                     <h3 class="card-title fw-bold text-dark m-0">Status Dokumen Menurut Wilayah</h3>
                     <span class="badge bg-red-lt">Perlu Atensi</span>
                 </div>

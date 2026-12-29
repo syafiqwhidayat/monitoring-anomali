@@ -460,17 +460,23 @@ class Pengolahan extends BaseController
 
     public function updateSampel()
     {
+        $isAjax = $this->request->isAJAX();
         if (! $this->bolehAksesPengolahan()) {
+            if ($isAjax) return $this->response->setJSON(['ok' => false, 'msg' => 'Akses ditolak.']);
             return redirect()->to(base_url('access-denied'));
         }
         $role = (string) session('aktif_role');
         if (! in_array($role, ['superadmin', 'admin'], true)) {
-            return redirect()->back()->with('error', 'Tidak diizinkan.');
+            $msg = 'Tidak diizinkan.';
+            if ($isAjax) return $this->response->setJSON(['ok' => false, 'msg' => $msg]);
+            return redirect()->back()->with('error', $msg);
         }
         $idKegiatan = (int) session('aktif_kegiatan');
         $id = (int) $this->request->getPost('id');
         if ($id < 1) {
-            return redirect()->back()->with('error', 'Data tidak valid.');
+            $msg = 'Data tidak valid.';
+            if ($isAjax) return $this->response->setJSON(['ok' => false, 'msg' => $msg]);
+            return redirect()->back()->with('error', $msg);
         }
         $data = [
             'no_bangunan' => trim((string) $this->request->getPost('no_bangunan')) ?: null,
@@ -482,14 +488,20 @@ class Pengolahan extends BaseController
             $dokModel = new PengolahanDokumenModel();
             $dokModel->where('id', $id)->where('id_kegiatan', $idKegiatan)->set($data)->update();
         } catch (\Throwable $e) {
-            return redirect()->back()->with('error', 'Gagal mengupdate data sampel.');
+            $msg = 'Gagal mengupdate data sampel.';
+            if ($isAjax) return $this->response->setJSON(['ok' => false, 'msg' => $msg]);
+            return redirect()->back()->with('error', $msg);
         }
-        return redirect()->back()->with('success', 'Data sampel diperbarui.');
+        $msg = 'Data sampel diperbarui.';
+        if ($isAjax) return $this->response->setJSON(['ok' => true, 'msg' => $msg]);
+        return redirect()->back()->with('success', $msg);
     }
 
     public function toggleStatus()
     {
+        $isAjax = $this->request->isAJAX();
         if (! $this->bolehAksesPengolahan()) {
+            if ($isAjax) return $this->response->setJSON(['ok' => false, 'msg' => 'Akses ditolak.']);
             return redirect()->to(base_url('access-denied'));
         }
         $idKegiatan = (int) session('aktif_kegiatan');
@@ -497,7 +509,9 @@ class Pengolahan extends BaseController
         $field = (string) $this->request->getPost('field');
         $allowed = ['diterima_sm', 'diterima_ipds', 'diolah', 'clean'];
         if ($id < 1 || ! in_array($field, $allowed, true)) {
-            return redirect()->back()->with('error', 'Permintaan tidak valid.');
+            $msg = 'Permintaan tidak valid.';
+            if ($isAjax) return $this->response->setJSON(['ok' => false, 'msg' => $msg]);
+            return redirect()->back()->with('error', $msg);
         }
         $role = (string) session('aktif_role');
         $idUserAksi = (int) auth()->id();
@@ -518,12 +532,29 @@ class Pengolahan extends BaseController
             $dokModel = new PengolahanDokumenModel();
             $updated = $dokModel->toggleStatus($id, $idKegiatan, $field, $idUserAksi);
             if (! $updated) {
-                return redirect()->back()->with('error', 'Data tidak ditemukan.');
+                $msg = 'Data tidak ditemukan.';
+                if ($isAjax) return $this->response->setJSON(['ok' => false, 'msg' => $msg]);
+                return redirect()->back()->with('error', $msg);
             }
         } catch (\Throwable $e) {
-            return redirect()->back()->with('error', 'Gagal mengubah status.');
+            $msg = 'Gagal mengubah status.';
+            if ($isAjax) return $this->response->setJSON(['ok' => false, 'msg' => $msg]);
+            return redirect()->back()->with('error', $msg);
         }
-        return redirect()->back()->with('success', 'Status diperbarui.');
+        $msg = 'Status diperbarui.';
+        if ($isAjax) {
+            return $this->response->setJSON([
+                'ok'   => true,
+                'msg'  => $msg,
+                'data' => [
+                    'diterima_sm'   => (int) ($updated['diterima_sm'] ?? 0),
+                    'diterima_ipds' => (int) ($updated['diterima_ipds'] ?? 0),
+                    'diolah'        => (int) ($updated['diolah'] ?? 0),
+                    'clean'         => (int) ($updated['clean'] ?? 0),
+                ],
+            ]);
+        }
+        return redirect()->back()->with('success', $msg);
     }
 
     private function bolehAksesPengolahan(): bool

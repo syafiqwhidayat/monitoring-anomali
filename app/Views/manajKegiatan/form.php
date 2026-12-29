@@ -27,8 +27,11 @@
 
     <div class="row row-cards">
         <div class="col-md-8">
-            <form action="<?= esc($action); ?>" method="post" class="card shadow-sm" style="border-radius: 12px;">
+            <form action="<?= esc($action); ?>" method="post" class="card shadow-sm">
                 <?= csrf_field(); ?>
+                <div class="card-header">
+                    <h3 class="card-title mb-0"><?= esc($title); ?></h3>
+                </div>
                 <div class="card-body">
                     <div class="mb-3">
                         <label class="form-label required" for="kode_kegiatan">Kode Kegiatan</label>
@@ -83,7 +86,7 @@
                         </div>
                     </div>
                 </div>
-                <div class="card-footer text-end bg-light">
+                <div class="card-footer text-end">
                     <div class="d-flex">
                         <a href="<?= base_url('/manajemen-kegiatan'); ?>" class="btn btn-link">Batal</a>
                         <button type="submit" class="btn btn-primary ms-auto">

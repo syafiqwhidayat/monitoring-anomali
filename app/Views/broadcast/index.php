@@ -68,11 +68,13 @@
 
                 <!-- filter -->
                 <?php if (auth()->user()->wilayah_kerja === "1300" && session('aktif_role') !== 'mitra'): ?>
-                    <div class="card card-body mb-5">
-                        <div class="hr-text hr-text-left fs-5 mb-3">Filter Broadcast</div>
-                        <div class="mb-3">
+                    <div class="card shadow-sm mb-4">
+                        <div class="card-header">
+                            <h3 class="card-title mb-0">Filter Broadcast</h3>
+                        </div>
+                        <div class="card-body">
                             <form action="<?= base_url('/broadcast') ?>" method="get">
-                                <div class="row g-3">
+                                <div class="row g-3 align-items-end">
                                     <div class="col-md-5">
                                         <label class="form-label">Wilayah Broadcast</label>
                                         <select name="fil-wilayah" class="form-select" id="filter-wilayah">
@@ -82,7 +84,7 @@
                                         </select>
                                     </div>
 
-                                    <div class="col-md-2 d-flex align-items-end">
+                                    <div class="col-md-2">
                                         <button type="submit" class="btn btn-primary w-100" id="tombolFilterEdit">
                                             <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-filter" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
                                                 <path stroke="none" d="M0 0h24v24H0z" fill="none" />

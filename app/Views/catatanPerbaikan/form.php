@@ -25,8 +25,11 @@
 
     <div class="row row-cards">
         <div class="col-md-8">
-            <form action="<?= base_url('/catatan-perbaikan/store'); ?>" method="post" class="card shadow-sm" style="border-radius: 12px;">
+            <form action="<?= base_url('/catatan-perbaikan/store'); ?>" method="post" class="card shadow-sm">
                 <?= csrf_field(); ?>
+                <div class="card-header">
+                    <h3 class="card-title mb-0">Buat Catatan</h3>
+                </div>
                 <div class="card-body">
                     <?php if (empty($wilayah)): ?>
                         <div class="alert alert-warning mb-0">
@@ -74,7 +77,7 @@
                     <?php endif; ?>
                 </div>
 
-                <div class="card-footer text-end bg-light">
+                <div class="card-footer text-end">
                     <div class="d-flex">
                         <a href="<?= base_url('/catatan-perbaikan'); ?>" class="btn btn-link">Batal</a>
                         <?php if (!empty($wilayah)): ?>

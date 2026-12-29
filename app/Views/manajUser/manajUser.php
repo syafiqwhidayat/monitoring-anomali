@@ -29,7 +29,17 @@
     </div>
 
     <!-- Card Filter -->
-    <div class="card mb-3 shadow-sm" style="border-radius: 12px;">
+    <div class="card mb-3 shadow-sm">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <div>
+                <h3 class="card-title mb-0">Filter</h3>
+                <div class="text-muted small">Saring daftar user</div>
+            </div>
+            <button class="btn btn-sm btn-outline-secondary d-md-none app-filter-toggle" type="button" data-bs-toggle="collapse" data-bs-target="#filterBodyManajUser" aria-expanded="false" aria-controls="filterBodyManajUser">
+                <i class="bi bi-funnel me-1"></i>Tampilkan Filter
+            </button>
+        </div>
+        <div id="filterBodyManajUser" class="collapse app-filter-collapse">
         <div class="card-body">
             <form action="<?= base_url('/user/organik') ?>" method="get" class="row g-3">
                 <input type="hidden" name="fil-mitra" id="filte-mitra" value="<?= $isMitra; ?>">
@@ -41,16 +51,18 @@
                         <?php endforeach; ?>
                     </select>
                 </div>
-                <div class="col-md-4">
+                <div class="col-md-7">
                     <label class="form-label">Cari Nama User/SLS</label>
                     <input type="text" name="fil-word" id="filter-word" class="form-control" placeholder="Ketik nama..." value="<?= $filterKeyword; ?>">
                 </div>
-                <div class="col-md-1 d-flex align-items-end">
-                    <button class="btn btn-primary w-100">Cari</button>
+                <div class="col-md-2 d-flex align-items-end">
+                    <button class="btn btn-primary w-100"><i class="bi bi-search me-1"></i>Cari</button>
                 </div>
             </form>
         </div>
+        </div>
     </div>
+
 
     <!-- Allert Error -->
     <?php if (session()->getFlashdata('message_errors')) : ?>
@@ -105,7 +117,6 @@
     <?php endif; ?>
 
     <!-- Card Tabel -->
-    <div class="container-xl">
         <div class="card card-rounded-custom shadow-sm">
             <div class="table-responsive">
                 <table class="table table-vcenter card-table table-striped">
@@ -188,11 +199,9 @@
                     </tbody>
                 </table>
             </div>
-            <div class="row mt-3">
-                <div class="col-12">
-                    <?= $pager->links('default', 'my_pager'); ?>
-                </div>
-            </div>
+        </div>
+        <div class="card-footer d-flex justify-content-center">
+            <?= $pager->links('default', 'my_pager'); ?>
         </div>
     </div>
 

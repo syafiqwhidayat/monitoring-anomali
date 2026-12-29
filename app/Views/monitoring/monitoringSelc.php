@@ -3,46 +3,56 @@
 <?= $this->section('content'); ?>
 
 <div class="container" jenis-konf="0">
+    <div class="mb-3">
+        <div class="text-muted small mb-1">Monitoring</div>
+        <h2 class="mb-0">Statistik Anomali Terpilih</h2>
+    </div>
     <form action="<?= base_url('/monitoring-sel') ?>" method="get">
         <input type="hidden" name="fil-anomali-old" value="<?= $filterAnomali; ?>">
-        <div class="card card-body mb-5 ">
-            <div class="hr-text hr-text-left fs-5 mb-3">Filter Anomali</div>
-            <div class="mb-3">
-                <div class="row g-3">
-                    <div class="col-sm-6 col-md-3">
-                        <label class="form-label">Pilih Kode Anomali</label>
-                        <select name="fil-anomali" class="form-select" id="filter-anomali" placeholder="Cari kode anomali...">
-                            <?php foreach ($listKodeAnom as $l): ?>
-                                <option value="<?= $l['id']; ?>" <?= ($l['id'] == $filterAnomali) ? 'selected' : ''; ?>><?= $l['nama']; ?></option>
-                            <?php endforeach; ?>
-                        </select>
-                    </div>
-                    <div class="col-sm-6 col-md-3">
-                        <label class="form-label">Kabupaten</label>
-                        <select name="sel-kab" class="form-select">
-                            <option value="">Semua Kabupaten</option>
-                            <?php foreach ($list_kab ?? [] as $kab): ?>
-                                <option value="<?= $kab['id']; ?>" <?= ($sel_kab == $kab['id']) ? 'selected' : ''; ?>><?= $kab['nama']; ?></option>
-                            <?php endforeach; ?>
-                        </select>
-                    </div>
-                    <div class="col-sm-6 col-md-3">
-                        <label class="form-label">Status Anomali</label>
-                        <select name="fil-stat" class="form-select" id="filter-stat">
-                            <option value=''>Semua Status</option>
-                            <?php foreach ($listStatus as $l): ?>
-                                <option value="<?= $l['value']; ?>" <?= ($l['value'] == $filterStatus) ? 'selected' : ''; ?>><?= $l['nama']; ?></option>
-                            <?php endforeach ?>
-                        </select>
-                    </div>
-                    <div class="col-md-3 d-flex align-items-end">
-                        <button type="submit" class="btn btn-primary w-100 text-nowrap" id="tombolFilterEdit">
-                            <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-filter" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
-                                <path stroke="none" d="M0 0h24v24H0z" fill="none" />
-                                <path d="M4 4h16v2.172a2 2 0 0 1 -.586 1.414l-4.414 4.414v7l-4 2v-8.5l-4.414 -4.414a2 2 0 0 1 -.586 -1.414v-2.172z" />
-                            </svg>
-                            Pilih Anomali
-                        </button>
+        <div class="card mb-3">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <div>
+                    <h3 class="card-title mb-0">Filter</h3>
+                    <div class="text-muted small">Pilih kode anomali, wilayah, dan status</div>
+                </div>
+                <button class="btn btn-sm btn-outline-secondary d-md-none app-filter-toggle" type="button" data-bs-toggle="collapse" data-bs-target="#filterBodyMonSel" aria-expanded="false" aria-controls="filterBodyMonSel">
+                    <i class="bi bi-funnel me-1"></i>Tampilkan Filter
+                </button>
+            </div>
+            <div id="filterBodyMonSel" class="collapse app-filter-collapse">
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-sm-6 col-md-3">
+                            <label class="form-label">Pilih Kode Anomali</label>
+                            <select name="fil-anomali" class="form-select" id="filter-anomali" placeholder="Cari kode anomali...">
+                                <?php foreach ($listKodeAnom as $l): ?>
+                                    <option value="<?= $l['id']; ?>" <?= ($l['id'] == $filterAnomali) ? 'selected' : ''; ?>><?= $l['nama']; ?></option>
+                                <?php endforeach; ?>
+                            </select>
+                        </div>
+                        <div class="col-sm-6 col-md-3">
+                            <label class="form-label">Kabupaten</label>
+                            <select name="sel-kab" class="form-select">
+                                <option value="">Semua Kabupaten</option>
+                                <?php foreach ($list_kab ?? [] as $kab): ?>
+                                    <option value="<?= $kab['id']; ?>" <?= ($sel_kab == $kab['id']) ? 'selected' : ''; ?>><?= $kab['nama']; ?></option>
+                                <?php endforeach; ?>
+                            </select>
+                        </div>
+                        <div class="col-sm-6 col-md-3">
+                            <label class="form-label">Status Anomali</label>
+                            <select name="fil-stat" class="form-select" id="filter-stat">
+                                <option value=''>Semua Status</option>
+                                <?php foreach ($listStatus as $l): ?>
+                                    <option value="<?= $l['value']; ?>" <?= ($l['value'] == $filterStatus) ? 'selected' : ''; ?>><?= $l['nama']; ?></option>
+                                <?php endforeach ?>
+                            </select>
+                        </div>
+                        <div class="col-md-3 d-flex align-items-end">
+                            <button type="submit" class="btn btn-primary w-100 text-nowrap" id="tombolFilterEdit">
+                                <i class="bi bi-funnel me-1"></i>Pilih Anomali
+                            </button>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -99,7 +109,8 @@
             </div>
         </div>
     </div>
-    <div class="card card-body">
+    <div class="card shadow-sm">
+        <div class="card-body">
         <div class="row">
             <div class="col-12 col-md-6">
                 <div class="chartJumlahAnomali">
@@ -139,18 +150,14 @@
                 </div>
             </div>
         </div>
+        </div>
     </div>
     <div class="card mb-3 position-relative">
-        <div class="card-status-top bg-purple"></div>
+        <div class="card-status-top" style="background:#7c3aed;"></div>
         <div class="card-header d-flex justify-content-between align-items-center">
-            <h3 class="card-title text-purple">
-                <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-brain me-2" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
-                    <path stroke="none" d="M0 0h24v24H0z" fill="none"></path>
-                    <path d="M15.5 14h-.5v-.5a1.5 1.5 0 0 0 -1.5 -1.5h-3a1.5 1.5 0 0 0 -1.5 1.5v.5h-.5a1.5 1.5 0 0 0 0 3h.5v.5a1.5 1.5 0 0 0 1.5 1.5h3a1.5 1.5 0 0 0 1.5 -1.5v-.5h.5a1.5 1.5 0 0 0 0 -3z"></path>
-                    <path d="M12 9v-4"></path>
-                    <path d="M10 5a2 2 0 1 1 4 0"></path>
-                </svg>
-                Kesimpulan Konfirmasi Anomali (AI Insights)
+            <h3 class="card-title mb-0">
+                <i class="bi bi-robot me-2" style="color:#7c3aed;"></i>Kesimpulan Konfirmasi Anomali
+                <span class="badge ai-badge ms-1">AI</span>
             </h3>
 
             <?php if (session('aktif_role') === 'superadmin'): ?>
@@ -210,31 +217,31 @@
                 </div>
             </div>
 
-            <div class="hr-text hr-text-left mb-3 text-purple">Hasil Penarikan Kesimpulan AI</div>
-            <div class="bg-purple-minimal p-3 rounded border border-purple-subtle" style="background-color: #fdfcff;">
+            <div class="hr-text hr-text-left mb-3" style="color:#7c3aed;">Hasil Penarikan Kesimpulan AI</div>
+            <div class="p-3 rounded border" style="background:#f8f5ff;border-color:#ddd6fe !important;">
                 <?php if (!empty($kesimpulan['hasil_kesimpulan'])): ?>
-                    <div class="text-dark markdown-ai-output" style="line-height: 1.7; white-space: pre-line;">
+                    <div class="text-dark" style="line-height: 1.7;">
                         <?php
-                        // Jika teks AI digabung dalam satu baris panjang dengan pemisah ' * ', pecah manual agar menjadi enter asli
                         $cleanText = str_replace(' * ', "\n* ", $kesimpulan['hasil_kesimpulan']);
-                        echo nl2br(esc($cleanText));
+                        $lines = preg_split('/\r?\n/', trim((string)$cleanText));
+                        foreach ($lines as $line):
+                            $line = trim($line);
+                            if ($line === '') continue;
+                            $line = preg_replace('/^[\*\-\x{2022}]\s*/u', '', $line);
                         ?>
+                            <div class="ai-bullet"><span class="dot"></span><div><?= esc($line); ?></div></div>
+                        <?php endforeach; ?>
                     </div>
                 <?php else: ?>
                     <div class="text-center py-3 text-muted">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-exclamation-circle text-warning mb-2" width="40" height="40" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
-                            <path stroke="none" d="M0 0h24v24H0z" fill="none"></path>
-                            <path d="M12 12m-9 0a9 9 0 1 0 18 0a9 9 0 1 0 -18 0"></path>
-                            <path d="M12 9v4"></path>
-                            <path d="M12 16v.01"></path>
-                        </svg>
+                        <div class="mb-2" style="font-size:1.6rem;color:#7c3aed;"><i class="bi bi-robot"></i></div>
                         <p class="m-0 font-weight-medium text-secondary">
                             Tidak ada kesimpulan untuk kategori anomali dan wilayah ini.
                         </p>
                         <?php if (isset($kesimpulan['is_request']) && $kesimpulan['is_request'] == 1): ?>
-                            <small class="text-purple d-block mt-1">
+                            <small class="d-block mt-1" style="color:#7c3aed;">
                                 <span class="spinner-border spinner-border-sm me-1" role="status"></span>
-                                Antrean sistem aktif: Model AI akan menghasilkan kesimpulan peda besok...
+                                Antrean sistem aktif: Model AI akan menghasilkan kesimpulan pada besok...
                             </small>
                         <?php endif; ?>
                     </div>
@@ -242,45 +249,60 @@
             </div>
         </div>
     </div>
-    <div class="card card-body">
-        <div class="row">
-            <div class="col">
-                <h1 class="mb-3">Top 5 Konfirmasi Anomali Terbaru</h1>
-
-                <div class="table-responsive">
-                    <table class="table table-vcenter card-table">
-                        <thead>
-                            <tr>
-                                <th scope="col">#</th>
-                                <th scope="col" class="text-center">Kode Wilayah</th>
-                                <th scope="col" class="text-center">Kode Anomali</th>
-                                <th scope="col">Detil Konfirmasi</th>
-                                <th scope="col">Jawaban Konfirmasi</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <?php $nomorBaris = 1; ?>
-                            <?php foreach ($dataTop5 as $dat): ?>
-                                <tr>
-                                    <th scope="row"><?= $nomorBaris++; ?></th>
-                                    <td>
-                                        <div class="d-flex justify-content-center">
-                                            <button type="button" class="btn btn-primary-bps rounded-pill text-nowrap"><?= $dat['id_wilayah']; ?></button>
-                                        </div>
-                                    </td>
-                                    <td>
-                                        <div class="d-flex justify-content-center">
-                                            <button type="button" class="btn btn-warning-bps rounded-pill text-nowrap"><?= $dat['kode_anomali']; ?></button>
-                                        </div>
-                                    </td>
-                                    <td><?= $dat['detil_anomali']; ?></td>
-                                    <td><?= $dat['konfirmasi']; ?></td>
-                                </tr>
-                            <?php endforeach; ?>
-                        </tbody>
-                    </table>
+    <div class="card mb-3">
+        <div class="card-header">
+            <h3 class="card-title mb-0">Top 5 Konfirmasi Anomali Terbaru</h3>
+        </div>
+        <div class="table-responsive d-none d-md-block">
+            <table class="table table-vcenter card-table">
+                <thead>
+                    <tr>
+                        <th scope="col">#</th>
+                        <th scope="col" class="text-center">Kode Wilayah</th>
+                        <th scope="col" class="text-center">Kode Anomali</th>
+                        <th scope="col">Detil Konfirmasi</th>
+                        <th scope="col">Jawaban Konfirmasi</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <?php $nomorBaris = 1; ?>
+                    <?php foreach ($dataTop5 as $dat): ?>
+                        <tr>
+                            <th scope="row"><?= $nomorBaris++; ?></th>
+                            <td>
+                                <div class="d-flex justify-content-center">
+                                    <button type="button" class="btn btn-primary-bps rounded-pill text-nowrap"><?= esc($dat['id_wilayah']); ?></button>
+                                </div>
+                            </td>
+                            <td>
+                                <div class="d-flex justify-content-center">
+                                    <button type="button" class="btn btn-warning-bps rounded-pill text-nowrap"><?= esc($dat['kode_anomali']); ?></button>
+                                </div>
+                            </td>
+                            <td><?= esc($dat['detil_anomali']); ?></td>
+                            <td><?= esc($dat['konfirmasi']); ?></td>
+                        </tr>
+                    <?php endforeach; ?>
+                </tbody>
+            </table>
+        </div>
+        <div class="d-md-none p-2">
+            <?php $nomorBaris = 1; foreach ($dataTop5 as $dat): ?>
+                <div class="card mb-2 shadow-sm border-0" style="border-radius:10px;">
+                    <div class="card-body p-3">
+                        <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                            <div class="d-flex flex-wrap gap-1">
+                                <span class="badge" style="background:var(--app-primary-soft);color:var(--app-primary);border:1px solid #bfdbfe;"><?= esc($dat['id_wilayah']); ?></span>
+                                <span class="badge" style="background:var(--app-accent-soft);color:#92400e;border:1px solid #fde68a;"><?= esc($dat['kode_anomali']); ?></span>
+                            </div>
+                            <span class="text-muted small">#<?= $nomorBaris++; ?></span>
+                        </div>
+                        <div class="small mb-1"><span class="kv-key-inline">Detil:</span> <?= esc($dat['detil_anomali']); ?></div>
+                        <div class="small"><span class="kv-key-inline">Jawaban:</span> <?= esc($dat['konfirmasi']); ?></div>
+                    </div>
                 </div>
-            </div>
+            <?php endforeach; ?>
+            <?php if (empty($dataTop5)): ?><div class="text-muted small p-3">Belum ada data.</div><?php endif; ?>
         </div>
     </div>
 

@@ -57,9 +57,11 @@ document.addEventListener("DOMContentLoaded", function () {
           loadContainer.innerHTML = htmlContent;
           targetElement.setAttribute("data-loaded", "true");
           // =============== INITIALIZE PAGINASI DAN SEARCH LOKAL PART ===============
-          const newWrapper = loadContainer.querySelector(".part-accordion-wrapper");
-          if (newWrapper) {
-            initPartPagination(newWrapper);
+          const newWrappers = loadContainer.querySelectorAll(".part-accordion-wrapper");
+          if (newWrappers.length > 0) {
+            newWrappers.forEach((w) => initPartPagination(w));
+          } else if (loadContainer.classList.contains("part-accordion-wrapper")) {
+            initPartPagination(loadContainer);
           }
           // =========================================================================
         })
@@ -196,6 +198,8 @@ document.addEventListener("DOMContentLoaded", function () {
 
   // =============== FUNGSI BARU UNTUK MANAJEMEN RUTA (500 DATA) ===============
   function initPartPagination(wrapper) {
+    if (!wrapper || wrapper.dataset.partInit === "1") return;
+    wrapper.dataset.partInit = "1";
     const searchInput = wrapper.querySelector(".search-part-input");
     const btnPrev = wrapper.querySelector(".btn-part-prev");
     const btnNext = wrapper.querySelector(".btn-part-next");
@@ -288,4 +292,7 @@ document.addEventListener("DOMContentLoaded", function () {
     // Jalankan render perdana saat komponen ter-load
     renderPart();
   }
+
+  // Init pagination untuk wrapper yang sudah ter-render di awal (bukan hasil AJAX)
+  document.querySelectorAll(".part-accordion-wrapper").forEach((w) => initPartPagination(w));
 });

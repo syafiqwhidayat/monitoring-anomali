@@ -40,7 +40,7 @@
         </form>
         <?php if (!empty($listJenis)): ?>
             <div class="table-responsive">
-                <table class="table table-sm">
+                <table class="table table-sm table-vcenter card-table">
                     <thead><tr><th>Kode</th><th>Nama</th><th>Jumlah maks</th></tr></thead>
                     <tbody>
                         <?php foreach ($listJenis as $j): ?>
@@ -71,7 +71,7 @@
         </form>
         <?php if (!empty($listPetugas)): ?>
             <div class="table-responsive">
-                <table class="table table-sm">
+                <table class="table table-sm table-vcenter card-table">
                     <thead><tr><th>Nama</th><th>Email</th><th></th></tr></thead>
                     <tbody>
                         <?php foreach ($listPetugas as $p): ?>
@@ -245,12 +245,12 @@
         <?php if (($editJenis ?? 0) > 0 && ($editWilayah ?? '') !== ''): ?>
             <?php if (!empty($listDokumenEdit)): ?>
                 <div class="table-responsive">
-                    <table class="table table-sm align-middle">
+                    <table class="table table-sm table-vcenter card-table align-middle">
                         <thead><tr><th>No</th><th>No Bangunan</th><th>No RT</th><th>Nama KRT</th><th></th></tr></thead>
                         <tbody>
                         <?php foreach ($listDokumenEdit as $d): ?>
                             <tr>
-                                <form method="post" action="<?= base_url('pengolahan/sampel/update') ?>">
+                                <form method="post" action="<?= base_url('pengolahan/sampel/update') ?>" class="js-sampel-edit">
                                     <?= csrf_field() ?>
                                     <input type="hidden" name="id" value="<?= esc($d['id']) ?>">
                                     <td><?= esc($d['no_sampel']) ?></td>
@@ -270,5 +270,20 @@
         <?php endif; ?>
     </div>
 </div>
+
+<script>
+document.addEventListener('submit', function(e){
+  var f = e.target.closest('.js-sampel-edit');
+  if(!f) return;
+  e.preventDefault();
+  var btn = f.querySelector('button[type="submit"]');
+  if(btn) btn.disabled = true;
+  fetch(f.action, {method:'POST', body:new FormData(f), headers:{'X-Requested-With':'XMLHttpRequest'}})
+    .then(function(r){ return r.json(); })
+    .then(function(res){ showToast(res.msg || (res.ok?'Tersimpan.':'Gagal menyimpan.'), !!res.ok); })
+    .catch(function(){ showToast('Gagal menyimpan data sampel.', false); })
+    .finally(function(){ if(btn) btn.disabled = false; });
+});
+</script>
 
 <?= $this->endSection(); ?>

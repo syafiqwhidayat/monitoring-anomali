@@ -41,19 +41,19 @@
         <?php $no = 1;
         foreach ($groupedAssignments as $idMirip => $rows): ?>
             <div class="card border-0 shadow-sm mb-4">
-                <div class="card-header bg-light d-flex justify-content-between align-items-center py-2 px-3 border-bottom">
+                <div class="card-header d-flex justify-content-between align-items-center">
                     <div>
                         <span class="badge bg-purple-lt fw-bold">Kasus Kelompok #<?= $no++ ?></span>
                     </div>
-                    <div>
-                        <span class="text-secondary small">Grup ID Mirip: </span>
-                        <strong class="text-dark font-monospace bg-white border px-2 py-0.5 rounded"><?= $idMirip ?></strong>
+                    <div class="small">
+                        <span class="text-secondary">Grup ID Mirip: </span>
+                        <strong class="text-dark font-monospace"><?= esc($idMirip) ?></strong>
                     </div>
                 </div>
 
                 <div class="table-responsive">
                     <table class="table table-vcenter card-table table-hover mb-0">
-                        <thead class="bg-light text-muted small uppercase">
+                        <thead class="text-muted small uppercase">
                             <tr>
                                 <th width="30%">Nama Usaha & Kode Identitas</th>
                                 <th width="30%">Alamat Lokasi</th>

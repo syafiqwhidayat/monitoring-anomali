@@ -1,27 +1,23 @@
 <?= $this->extend('layout/template'); ?>
 
 <?= $this->section('content'); ?>
-<div class="container">
-    <div class="card card-body">
-        <div class="row">
-            <div class="col">
-                <h1>Edit Anomali</h1>
-            </div>
-        </div>
-        <?php
-        $errors['kode_anomali'] = '';
-        $errors = session()->getFlashdata('kode_anomali');
-        ?>
-        <?php if (session()->getFlashdata('message_errors')) : ?>
-            <div class="alert alert-danger alert-dismissible fade show" role="alert">
-                <?= session()->getFlashdata('message_errors'); ?>
-                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-            </div>
-        <?php endif; ?>
+<div class="container-xl">
+    <div class="page-header d-print-none mb-3">
+        <h2 class="page-title">Edit Anomali</h2>
     </div>
-    <div class="card card-body">
-        <div class="row">
-            <div class="col">
+    <?php
+    $errors['kode_anomali'] = '';
+    $errors = session()->getFlashdata('kode_anomali');
+    ?>
+    <?php if (session()->getFlashdata('message_errors')) : ?>
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <?= session()->getFlashdata('message_errors'); ?>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    <?php endif; ?>
+    <div class="card shadow-sm">
+        <div class="card-header"><h3 class="card-title mb-0">Form Edit Anomali</h3></div>
+        <div class="card-body">
                 <form action="<?= base_url('/manajemen-anomali/updateKategori'); ?>" method="post">
                     <input type="hidden" name="id" value="<?= $data['id']; ?>">
 
@@ -90,7 +86,6 @@
                     <!-- Tombol Batal/Kembali ke Halaman Filter Asal -->
                     <a href="<?= esc($backUrl); ?>" class="btn btn-secondary ms-2">Batal</a>
                 </form>
-            </div>
         </div>
     </div>
 </div>

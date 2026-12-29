@@ -22,7 +22,17 @@
     <?php endif; ?>
 
     <div class="card mb-4">
-        <div class="card-body p-3">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <div>
+                <h3 class="card-title mb-0">Filter</h3>
+                <div class="text-muted small">Saring daftar assigment</div>
+            </div>
+            <button class="btn btn-sm btn-outline-secondary d-md-none app-filter-toggle" type="button" data-bs-toggle="collapse" data-bs-target="#filterBodyAssigment" aria-expanded="false" aria-controls="filterBodyAssigment">
+                <i class="bi bi-funnel me-1"></i>Tampilkan Filter
+            </button>
+        </div>
+        <div id="filterBodyAssigment" class="collapse app-filter-collapse">
+        <div class="card-body">
             <form action="<?= base_url('/assigment'); ?>" method="get">
                 <div class="row g-2 align-items-end">
                     <div class="col-sm-6 col-md-3">
@@ -57,19 +67,19 @@
                 </div>
             </form>
         </div>
+        </div>
     </div>
 
     <div class="card mb-4">
-        <div class="card-header d-flex justify-content-between align-items-center bg-light">
+        <div class="card-header d-flex justify-content-between align-items-center">
             <div>
-                <i class="fas fa-address-book text-primary me-1"></i> Daftar Assigment (KRT)
-                <span class="badge bg-secondary ms-1"><?= count($rows); ?> di halaman ini</span>
+                <h3 class="card-title mb-0"><i class="fas fa-address-book text-primary me-1"></i> Daftar Assigment (KRT)</h3>
+                <div class="text-muted small"><?= count($rows); ?> data di halaman ini</div>
             </div>
         </div>
-        <div class="card-body">
-            <div class="table-responsive">
-                <table class="table table-bordered table-hover align-middle" width="100%" cellspacing="0">
-                    <thead class="table-dark text-center">
+        <div class="table-responsive">
+            <table class="table table-vcenter card-table table-hover align-middle">
+                <thead class="text-center">
                         <tr>
                             <th width="3%">No</th>
                             <th width="16%">Wilayah</th>
@@ -92,25 +102,31 @@
                                 <tr>
                                     <td class="text-center"><?= $no++; ?></td>
                                     <td>
-                                        <div class="fw-bold" style="font-family: monospace;"><?= esc($row['id_wilayah']); ?></div>
+                                        <div class="fw-bold" style="font-family: monospace; color:#0369A1;"><?= esc($row['id_wilayah']); ?></div>
                                         <small class="text-muted"><?= esc($row['nm_sls'] ?? '-'); ?></small>
                                     </td>
                                     <td>
-                                        <strong><?= esc($row['nm_krt'] ?? '-'); ?></strong>
+                                        <strong style="color:#0369A1;"><?= esc($row['nm_krt'] ?? '-'); ?></strong>
                                         <?php if (! empty($row['kd_krt'])): ?>
-                                            <small class="text-muted d-block">kd_krt: <?= esc($row['kd_krt']); ?></small>
+                                            <small class="text-muted d-block font-monospace">kd_krt: <?= esc($row['kd_krt']); ?></small>
                                         <?php endif; ?>
                                     </td>
                                     <td class="text-center">
                                         <?= $isMatch ? esc($row['kd_assigment']) : '<span class="text-muted">-</span>'; ?>
                                     </td>
                                     <td class="text-center">
-                                        <span class="badge <?= $isMatch ? 'bg-success' : 'bg-warning text-dark'; ?>">
+                                        <span class="badge <?= $isMatch ? '' : ''; ?>" style="background-color: <?= $isMatch ? '#94C11F' : '#EE8911'; ?>; color:#fff;">
                                             <?= $isMatch ? 'Match' : 'Unmatch'; ?>
                                         </span>
                                     </td>
-                                    <td class="text-center"><?= (int) $row['jml_catatan']; ?></td>
-                                    <td class="text-center"><?= (int) $row['jml_anomali']; ?></td>
+                                    <td class="text-center">
+                                        <?php $jCat = (int) $row['jml_catatan']; ?>
+                                        <span class="badge" style="<?= $jCat > 0 ? 'background-color:#0369A1;color:#fff;' : 'background-color:#f1f5f9;color:#64748b;' ?>"><?= $jCat; ?></span>
+                                    </td>
+                                    <td class="text-center">
+                                        <?php $jAn = (int) $row['jml_anomali']; ?>
+                                        <span class="badge" style="<?= $jAn > 0 ? 'background-color:#EE8911;color:#fff;' : 'background-color:#f1f5f9;color:#64748b;' ?>"><?= $jAn; ?></span>
+                                    </td>
                                     <td class="text-center text-nowrap">
                                         <a href="<?= base_url('/assigment/detail/' . $row['id']); ?>" class="btn btn-sm btn-outline-info">
                                             <i class="fas fa-eye"></i> Detail
@@ -136,14 +152,13 @@
                         <?php endif; ?>
                     </tbody>
                 </table>
-            </div>
-
-            <?php if (! empty($pager)): ?>
-                <div class="d-flex justify-content-center mt-3">
-                    <?= $pager; ?>
-                </div>
-            <?php endif; ?>
         </div>
+
+        <?php if (! empty($pager)): ?>
+            <div class="card-footer d-flex justify-content-center">
+                <?= $pager; ?>
+            </div>
+        <?php endif; ?>
     </div>
 </div>
 <?= $this->endSection(); ?>

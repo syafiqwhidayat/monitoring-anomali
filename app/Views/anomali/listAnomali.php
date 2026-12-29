@@ -104,60 +104,71 @@
         </div>
     </div>
 
-    <div class="card border-0 shadow-sm mb-4" style="border-radius: 10px;">
-        <div class="card-body p-3">
-            <form action="<?= base_url('/anomali') ?>" method="get">
-                <input type="hidden" name="isEdit" id="isEdit" value="<?= $isEdit; ?>">
-                <div class="row g-2 align-items-end">
-                    <div class="col-sm-6 col-md-3">
-                        <label class="form-label small text-muted fw-medium mb-1">Level Anomali</label>
-                        <select name="fil-level" class="form-select bg-light border-0" id="filter-level">
-                            <?php foreach ($listLevel as $l): ?>
-                                <option value="<?= $l['id']; ?>" <?= ($l['id'] == $filterLevel) ? 'selected' : ''; ?>>Anomali <?= ($l['id'] == null) ? "Semua" : $l['id']; ?></option>
-                            <?php endforeach; ?>
-                        </select>
+    <div class="card mb-3">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <div>
+                <h3 class="card-title mb-0">Filter</h3>
+                <div class="text-muted small">Persempit ruang lingkup pemeriksaan data</div>
+            </div>
+            <button class="btn btn-sm btn-outline-secondary d-md-none app-filter-toggle" type="button" data-bs-toggle="collapse" data-bs-target="#filterBodyListAnom" aria-expanded="false" aria-controls="filterBodyListAnom">
+                <i class="bi bi-funnel me-1"></i>Tampilkan Filter
+            </button>
+        </div>
+        <div id="filterBodyListAnom" class="collapse app-filter-collapse">
+            <div class="card-body">
+                <form action="<?= base_url('/anomali') ?>" method="get">
+                    <input type="hidden" name="isEdit" id="isEdit" value="<?= $isEdit; ?>">
+                    <div class="row g-2 align-items-end">
+                        <div class="col-sm-6 col-md-3">
+                            <label class="form-label small mb-1">Level Anomali</label>
+                            <select name="fil-level" class="form-select" id="filter-level">
+                                <?php foreach ($listLevel as $l): ?>
+                                    <option value="<?= $l['id']; ?>" <?= ($l['id'] == $filterLevel) ? 'selected' : ''; ?>>Anomali <?= ($l['id'] == null) ? "Semua" : $l['id']; ?></option>
+                                <?php endforeach; ?>
+                            </select>
+                        </div>
+                        <div class="col-sm-6 col-md-3">
+                            <label class="form-label small mb-1">Wilayah Kerja</label>
+                            <select name="fil-wilayah" class="form-select" id="filter-wilayah">
+                                <?php foreach ($listWilayah as $l): ?>
+                                    <option value="<?= $l['id']; ?>" <?= ($l['id'] == $filterWilayah) ? 'selected' : ''; ?>>Wilayah <?= $l['id']; ?></option>
+                                <?php endforeach; ?>
+                            </select>
+                        </div>
+                        <div class="col-sm-6 col-md-3">
+                            <label class="form-label small mb-1">Kode Jenis Anomali</label>
+                            <select name="fil-kategori" class="form-select" id="filter-kategori">
+                                <?php foreach ($listSelKdAnom as $l): ?>
+                                    <option value="<?= $l['id']; ?>" <?= ($l['id'] == $filterKategori) ? 'selected' : ''; ?>><?= $l['nama']; ?></option>
+                                <?php endforeach; ?>
+                            </select>
+                        </div>
+                        <div class="col-sm-6 col-md-3">
+                            <label class="form-label small mb-1">Flag Prioritas</label>
+                            <select name="fil-flag" class="form-select" id="filter-flag">
+                                <option value="">Semua Jenis</option>
+                                <?php foreach ($listSelFlag as $l): ?>
+                                    <option value="<?= $l['value']; ?>" <?= ($l['value'] == $filterFlag) ? 'selected' : ''; ?>> Prioritas <?= $l['value']; ?></option>
+                                <?php endforeach ?>
+                            </select>
+                        </div>
+                        <div class="col-sm-6 col-md-3">
+                            <label class="form-label small mb-1">Status Anomali</label>
+                            <select name="fil-stat" class="form-select" id="filter-status">
+                                <option value="">Semua Status</option>
+                                <?php foreach ($listStatus as $l): ?>
+                                    <option value="<?= $l['value']; ?>" <?= ($l['value'] == $filterStatus) ? 'selected' : ''; ?>><?= $l['nama']; ?></option>
+                                <?php endforeach ?>
+                            </select>
+                        </div>
+                        <div class="col-12 text-end mt-2">
+                            <button type="submit" class="btn btn-primary px-3" id="tombolFilterEdit">
+                                Terapkan Filter
+                            </button>
+                        </div>
                     </div>
-                    <div class="col-sm-6 col-md-3">
-                        <label class="form-label small text-muted fw-medium mb-1">Wilayah Kerja</label>
-                        <select name="fil-wilayah" class="form-select bg-light border-0" id="filter-wilayah">
-                            <?php foreach ($listWilayah as $l): ?>
-                                <option value="<?= $l['id']; ?>" <?= ($l['id'] == $filterWilayah) ? 'selected' : ''; ?>>Wilayah <?= $l['id']; ?></option>
-                            <?php endforeach; ?>
-                        </select>
-                    </div>
-                    <div class="col-sm-6 col-md-3">
-                        <label class="form-label small text-muted fw-medium mb-1">Kode Jenis Anomali</label>
-                        <select name="fil-kategori" class="form-select bg-light border-0" id="filter-kategori">
-                            <?php foreach ($listSelKdAnom as $l): ?>
-                                <option value="<?= $l['id']; ?>" <?= ($l['id'] == $filterKategori) ? 'selected' : ''; ?>><?= $l['nama']; ?></option>
-                            <?php endforeach; ?>
-                        </select>
-                    </div>
-                    <div class="col-sm-6 col-md-3">
-                        <label class="form-label small text-muted fw-medium mb-1">Flag Prioritas</label>
-                        <select name="fil-flag" class="form-select bg-light border-0" id="filter-flag">
-                            <option value="">Semua Jenis</option>
-                            <?php foreach ($listSelFlag as $l): ?>
-                                <option value="<?= $l['value']; ?>" <?= ($l['value'] == $filterFlag) ? 'selected' : ''; ?>> Prioritas <?= $l['value']; ?></option>
-                            <?php endforeach ?>
-                        </select>
-                    </div>
-                    <div class="col-sm-6 col-md-3">
-                        <label class="form-label small text-muted fw-medium mb-1">Status Anomali</label>
-                        <select name="fil-stat" class="form-select bg-light border-0" id="filter-status">
-                            <option value="">Semua Status</option>
-                            <?php foreach ($listStatus as $l): ?>
-                                <option value="<?= $l['value']; ?>" <?= ($l['value'] == $filterStatus) ? 'selected' : ''; ?>><?= $l['nama']; ?></option>
-                            <?php endforeach ?>
-                        </select>
-                    </div>
-                    <div class="col-12 text-end mt-2">
-                        <button type="submit" class="btn btn-primary px-3 shadow-sm" id="tombolFilterEdit">
-                            Terapkan Filter
-                        </button>
-                    </div>
-                </div>
-            </form>
+                </form>
+            </div>
         </div>
     </div>
 

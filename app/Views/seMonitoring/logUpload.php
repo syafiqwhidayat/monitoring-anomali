@@ -57,7 +57,7 @@
 
 <div class="page-body">
     <div class="container-xl">
-        <div class="card">
+        <div class="card shadow-sm">
             <div class="table-responsive">
                 <table class="table table-vcenter card-table">
                     <thead>

@@ -22,7 +22,10 @@
 
     <div class="row row-cards">
         <div class="col-md-8">
-            <form action="<?= base_url('/user/edit/store'); ?>" method="post" class="card shadow-sm" style="border-radius: 12px;">
+            <form action="<?= base_url('/user/edit/store'); ?>" method="post" class="card shadow-sm">
+                <div class="card-header">
+                    <h3 class="card-title mb-0">Edit User Organik</h3>
+                </div>
                 <div class="card-body">
                     <div class="row">
                         <input type="hidden" name="id" value=<?= $id; ?>>
@@ -71,7 +74,7 @@
                     </div>
                 </div>
 
-                <div class="card-footer text-end bg-light">
+                <div class="card-footer text-end">
                     <div class="d-flex">
                         <a href="<?= base_url('/user/organik'); ?>" class="btn btn-link">Batal</a>
                         <button type="submit" class="btn btn-primary ms-auto">

@@ -5,61 +5,65 @@
     <div class="container-xl">
 
         <div class="card mb-3">
-            <div class="card-header">
-                <h3 class="card-title">Filter Data Monitoring</h3>
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <div>
+                    <h3 class="card-title mb-0">Filter</h3>
+                    <div class="text-muted small">Saring level, wilayah, status, kategori, dan petugas</div>
+                </div>
+                <button class="btn btn-sm btn-outline-secondary d-md-none app-filter-toggle" type="button" data-bs-toggle="collapse" data-bs-target="#filterBodyMonPetugas" aria-expanded="false" aria-controls="filterBodyMonPetugas">
+                    <i class="bi bi-funnel me-1"></i>Tampilkan Filter
+                </button>
             </div>
-            <div class="card-body">
-                <form method="GET" action="">
-                    <div class="row g-3">
-                        <div class="col-md-3">
-                            <label class="form-label">Level Anomali</label>
-                            <select name="level_anomali" class="form-select">
-                                <?php foreach ($listLevel as $l): ?>
-                                    <option value="<?= $l['id']; ?>" <?= ($l['id'] == $filters['level']) ? 'selected' : ''; ?>>Anomali <?= ($l['id'] == null) ? "Semua" : $l['id']; ?></option>
-                                <?php endforeach; ?>
-                            </select>
+            <div id="filterBodyMonPetugas" class="collapse app-filter-collapse">
+                <div class="card-body">
+                    <form method="GET" action="">
+                        <div class="row g-3">
+                            <div class="col-md-3">
+                                <label class="form-label">Level Anomali</label>
+                                <select name="level_anomali" class="form-select">
+                                    <?php foreach ($listLevel as $l): ?>
+                                        <option value="<?= $l['id']; ?>" <?= ($l['id'] == $filters['level']) ? 'selected' : ''; ?>>Anomali <?= ($l['id'] == null) ? "Semua" : $l['id']; ?></option>
+                                    <?php endforeach; ?>
+                                </select>
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label">Wilayah (Kabupaten/Kota)</label>
+                                <select name="kd_kab" class="form-select">
+                                    <option value="">-- Seluruh Wilayah --</option>
+                                    <?php foreach ($listKabkot as $kab): ?>
+                                        <option value="<?= $kab['kd_kab'] ?>" <?= $filters['kab'] == $kab['kd_kab'] ? 'selected' : '' ?>><?= "[" . $kab['kd_kab'] . "] " . $kab['nm_kab'] ?></option>
+                                    <?php endforeach; ?>
+                                </select>
+                            </div>
+                            <div class="col-md-2">
+                                <label class="form-label">Status Anomali</label>
+                                <select name="status_anomali" class="form-select">
+                                    <option value="">-- Semua Status --</option>
+                                    <option value="1" <?= $filters['status'] === '1' ? 'selected' : '' ?>>Aktif</option>
+                                    <option value="0" <?= $filters['status'] === '0' ? 'selected' : '' ?>>Clean</option>
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">Kategori Anomali</label>
+                                <select name="id_kategori_anomali" class="form-select">
+                                    <option value="">-- Semua Kategori Kegiatan --</option>
+                                    <?php foreach ($listKategori as $kat): ?>
+                                        <option value="<?= $kat['id'] ?>" <?= $filters['kategori'] == $kat['id'] ? 'selected' : '' ?>><?= $kat['kode_anomali'] ?></option>
+                                    <?php endforeach; ?>
+                                </select>
+                            </div>
+                            <div class="col-md-9">
+                                <label class="form-label">Cari Nama Petugas</label>
+                                <input type="text" name="search_petugas" class="form-control" placeholder="Ketik nama Koseka / PML / PPL..." value="<?= esc($filters['search']) ?>">
+                            </div>
+                            <div class="col-md-3 d-flex align-items-end">
+                                <button type="submit" class="btn btn-primary w-100">
+                                    <i class="bi bi-funnel me-1"></i>Terapkan Filter
+                                </button>
+                            </div>
                         </div>
-                        <div class="col-md-3">
-                            <label class="form-label">Wilayah (Kabupaten/Kota)</label>
-                            <select name="kd_kab" class="form-select">
-                                <option value="">-- Seluruh Wilayah --</option>
-                                <?php foreach ($listKabkot as $kab): ?>
-                                    <option value="<?= $kab['kd_kab'] ?>" <?= $filters['kab'] == $kab['kd_kab'] ? 'selected' : '' ?>><?= "[" . $kab['kd_kab'] . "] " . $kab['nm_kab'] ?></option>
-                                <?php endforeach; ?>
-                            </select>
-                        </div>
-                        <div class="col-md-2">
-                            <label class="form-label">Status Anomali</label>
-                            <select name="status_anomali" class="form-select">
-                                <option value="">-- Semua Status --</option>
-                                <option value="1" <?= $filters['status'] === '1' ? 'selected' : '' ?>>Aktif</option>
-                                <option value="0" <?= $filters['status'] === '0' ? 'selected' : '' ?>>Clean</option>
-                            </select>
-                        </div>
-                        <div class="col-md-4">
-                            <label class="form-label">Kategori Anomali</label>
-                            <select name="id_kategori_anomali" class="form-select">
-                                <option value="">-- Semua Kategori Kegiatan --</option>
-                                <?php foreach ($listKategori as $kat): ?>
-                                    <option value="<?= $kat['id'] ?>" <?= $filters['kategori'] == $kat['id'] ? 'selected' : '' ?>><?= $kat['kode_anomali'] ?></option>
-                                <?php endforeach; ?>
-                            </select>
-                        </div>
-                        <div class="col-md-9">
-                            <label class="form-label">Cari Nama Petugas</label>
-                            <input type="text" name="search_petugas" class="form-control" placeholder="Ketik nama Koseka / PML / PPL..." value="<?= esc($filters['search']) ?>">
-                        </div>
-                        <div class="col-md-3 d-flex align-items-end">
-                            <button type="submit" class="btn btn-primary w-100">
-                                <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-filter" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
-                                    <path stroke="none" d="M0 0h24v24H0z" fill="none" />
-                                    <path d="M4 4h16v2.172a2 2 0 0 1 -.586 1.414l-4.414 4.414v7a1 1 0 0 1 -1.414 .914l-2 -2a1 1 0 0 1 -.586 -.914v-5l-4.414 -4.414a2 2 0 0 1 -.586 -1.414v-2.172z" />
-                                </svg>
-                                Terapkan Filter
-                            </button>
-                        </div>
-                    </div>
-                </form>
+                    </form>
+                </div>
             </div>
         </div>
 
@@ -212,7 +216,7 @@
                                                                     <?php foreach ($pml['ppl'] as $pplId => $ppl): ?>
                                                                         <tr>
                                                                             <td class="text-truncate text-dark font-weight-medium">🏃 PPL: <?= esc($ppl['nama']) ?></td>
-                                                                            <td class="text-center font-weight-bold text-dark"><?= ($ppl['lap'] ?? 0) + ($ppl['non_lap'] ?? 0) ?> / <?= $ppl['total'] ?? 0 ?></td>
+                                                                            <td class="text-center font-weight-bold text-dark"><?php $ppl_done = ($ppl['lap'] ?? 0) + ($ppl['non_lap'] ?? 0); $ppl_total = $ppl['total'] ?? 0; $ppl_pct = $ppl_total > 0 ? round(($ppl_done / $ppl_total) * 100, 1) : 0; ?><?= $ppl_done ?> / <?= $ppl_total ?> <span class="text-muted fw-normal">(<?= $ppl_pct ?>%)</span></td>
                                                                             <td>
                                                                                 <?php
                                                                                 $ppl_lap = $ppl['total'] > 0 ? round(($ppl['lap'] / $ppl['total']) * 100, 1) : 0;

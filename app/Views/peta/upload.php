@@ -1,9 +1,9 @@
 <?= $this->extend('layout/template'); ?>
 
 <?= $this->section('content'); ?>
-<div class="container">
+<div class="container-xl">
     <!-- Card Judul Halaman -->
-    <div class="card card-body mb-3">
+    <div class="card shadow-sm mb-3"><div class="card-body">
         <div class="d-flex justify-content-between align-items-center">
             <h1 class="h2 m-0">Upload Data Peta & Titik Bangunan</h1>
             <a href="<?= base_url('peta'); ?>" class="btn btn-outline-secondary btn-sm">
@@ -16,7 +16,7 @@
                 Kembali ke Peta
             </a>
         </div>
-    </div>
+    </div></div>
 
     <!-- Alert Error Flashdata -->
     <?php if (session()->getFlashdata('error')) : ?>

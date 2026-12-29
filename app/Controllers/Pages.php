@@ -41,4 +41,10 @@ class Pages extends BaseController
 
         return view('pages/contact', $data);
     }
+
+    public function stylePreview()
+    {
+        $data = ['title' => 'Style Preview'];
+        return view('style_preview', $data);
+    }
 }

@@ -22,22 +22,18 @@
     <?php endif; ?>
 
     <!-- Filter: HP = accordion tertutup, desktop = terbuka -->
-    <div class="card border-primary mb-3 shadow-sm">
-        <div class="card-header bg-primary p-0 d-md-none" id="headingFilter">
-            <h2 class="mb-0 w-100">
-                <button class="btn bg-primary text-white w-100 d-flex justify-content-between align-items-center p-3 border-0 rounded-top"
-                    type="button" data-bs-toggle="collapse" data-bs-target="#collapseFilter"
-                    aria-expanded="false" aria-controls="collapseFilter">
-                    <span class="fw-bold text-white"><i class="fas fa-filter me-2"></i>Filter Catatan Perbaikan</span>
-                    <i class="fas fa-chevron-down text-white"></i>
-                </button>
-            </h2>
+    <!-- Filter -->
+    <div class="card mb-3 shadow-sm">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <div>
+                <h3 class="card-title mb-0">Filter</h3>
+                <div class="text-muted small">Saring catatan perbaikan</div>
+            </div>
+            <button class="btn btn-sm btn-outline-secondary d-md-none app-filter-toggle" type="button" data-bs-toggle="collapse" data-bs-target="#collapseFilter" aria-expanded="false" aria-controls="collapseFilter">
+                <i class="bi bi-funnel me-1"></i>Tampilkan Filter
+            </button>
         </div>
-        <div class="card-header bg-primary text-white fw-bold d-none d-md-block">
-            <i class="fas fa-filter me-2"></i>Filter Catatan Perbaikan
-        </div>
-
-        <div id="collapseFilter" class="collapse d-md-block" aria-labelledby="headingFilter">
+        <div id="collapseFilter" class="collapse app-filter-collapse">
             <div class="card-body">
                 <form method="GET" action="<?= current_url(); ?>" class="row g-3" id="formFilterCatatan">
                     <div class="col-md-3">
@@ -71,8 +67,8 @@
                         </select>
                     </div>
                     <div class="col-md-3 d-flex align-items-end gap-2">
-                        <button type="submit" class="btn btn-primary w-50">Filter</button>
-                        <a href="<?= current_url(); ?>" class="btn btn-secondary w-50">Reset</a>
+                        <button type="submit" class="btn btn-primary w-50"><i class="bi bi-funnel me-1"></i>Filter</button>
+                        <a href="<?= current_url(); ?>" class="btn btn-outline-secondary w-50">Reset</a>
                     </div>
                 </form>
             </div>
@@ -80,10 +76,10 @@
     </div>
 
     <div class="card mb-4">
-        <div class="card-header d-flex justify-content-between align-items-center bg-light">
+        <div class="card-header d-flex justify-content-between align-items-center">
             <div>
-                <i class="fas fa-clipboard-list text-primary me-1"></i> Daftar Catatan Perbaikan
-                <span class="badge bg-secondary text-white ms-1"><?= count($catatan); ?> di halaman ini</span>
+                <h3 class="card-title mb-0"><i class="fas fa-clipboard-list text-primary me-1"></i> Daftar Catatan Perbaikan</h3>
+                <div class="text-muted small"><?= count($catatan); ?> data di halaman ini</div>
             </div>
             <?php if ($bolehBuat): ?>
                 <a href="<?= base_url('/catatan-perbaikan/create'); ?>" class="btn btn-primary btn-sm">
@@ -91,10 +87,9 @@
                 </a>
             <?php endif; ?>
         </div>
-        <div class="card-body">
-            <div class="table-responsive">
-                <table class="table table-bordered table-hover align-middle" width="100%" cellspacing="0">
-                    <thead class="table-dark text-center">
+        <div class="table-responsive">
+            <table class="table table-vcenter card-table table-hover align-middle">
+                <thead class="text-center">
                         <tr>
                             <th width="3%">No</th>
                             <th width="16%">Wilayah / KRT</th>
@@ -162,7 +157,7 @@
                                     <td class="text-center fw-bold text-danger align-middle"><?= esc($row['kode_catatan']); ?></td>
                                     <td>
                                         <small><?= nl2br(esc($row['catatan'])); ?></small>
-                                        <small class="d-block text-muted mt-1">oleh <?= esc($row['nm_pembuat'] ?? '-'); ?> · <?= !empty($row['date_created']) ? date('d/m/Y H:i', strtotime($row['date_created'])) : '-'; ?></small>
+                                        <small class="d-block text-muted mt-1">oleh <?= esc($row['nm_pembuat'] ?? '-'); ?> &middot; <?= !empty($row['date_created']) ? date('d/m/Y H:i', strtotime($row['date_created'])) : '-'; ?></small>
                                     </td>
                                     <td class="text-center align-middle">
                                         <span class="badge <?= $badge[$row['status']] ?? 'bg-light text-dark'; ?>">

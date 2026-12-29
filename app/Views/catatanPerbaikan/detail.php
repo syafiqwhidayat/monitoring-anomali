@@ -33,8 +33,8 @@
     <div class="row row-cards">
         <div class="col-lg-7">
             <div class="card shadow-sm mb-4">
-                <div class="card-header bg-light d-flex justify-content-between align-items-center">
-                    <strong><i class="fas fa-clipboard-list me-1"></i> Catatan #<?= (int) $row['id']; ?></strong>
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h3 class="card-title mb-0"><i class="fas fa-clipboard-list me-1 text-primary"></i> Catatan #<?= (int) $row['id']; ?></h3>
                     <?php
                     $badge = [
                         'menunggu'   => 'bg-warning text-dark',
@@ -48,7 +48,7 @@
                     <dl class="row mb-0">
                         <dt class="col-sm-3">Wilayah</dt>
                         <dd class="col-sm-9">
-                            <span class="fw-bold" style="font-family: monospace;"><?= esc($row['id_wilayah']); ?></span>
+                            <span class="fw-bold" style="font-family: monospace; color:#0369A1;"><?= esc($row['id_wilayah']); ?></span>
                             <span class="text-muted ms-2"><?= esc($row['nm_sls'] ?? '-'); ?></span>
                         </dd>
                         <dt class="col-sm-3">KRT</dt>
@@ -91,7 +91,7 @@
 
             <?php if ($bolehEdit): ?>
                 <div class="card shadow-sm mb-4">
-                    <div class="card-header bg-light"><strong><i class="fas fa-pen me-1"></i> Edit Catatan</strong></div>
+                    <div class="card-header"><h3 class="card-title mb-0"><i class="fas fa-pen me-1 text-primary"></i> Edit Catatan</h3></div>
                     <div class="card-body">
                         <form method="POST" action="<?= base_url('/catatan-perbaikan/update/' . $row['id']); ?>">
                             <?= csrf_field(); ?>
@@ -144,7 +144,7 @@
         <div class="col-lg-5">
             <?php $chatDitutup = ($row['status'] === 'dijawab'); ?>
             <div class="card shadow-sm mb-4">
-                <div class="card-header bg-primary text-white">
+                <div class="card-header" style="border-bottom:2px solid #0369A1;">
                     <strong><i class="fas fa-comments me-1"></i> Diskusi Catatan</strong>
                 </div>
                 <div class="card-body bg-light">

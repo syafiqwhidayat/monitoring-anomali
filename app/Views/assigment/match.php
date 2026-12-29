@@ -19,9 +19,12 @@
 
     <div class="row row-cards">
         <div class="col-md-8">
-            <form action="<?= base_url('/assigment/match/' . $row['id']); ?>" method="post" class="card shadow-sm" style="border-radius: 12px;"
+            <form action="<?= base_url('/assigment/match/' . $row['id']); ?>" method="post" class="card shadow-sm"
                 onsubmit="return confirm('Gabungkan KRT ini ke target yang dipilih? Baris Unmatch akan dihapus.');">
                 <?= csrf_field(); ?>
+                <div class="card-header">
+                    <h3 class="card-title mb-0">Pilih KRT Target</h3>
+                </div>
                 <div class="card-body">
                     <div class="mb-3">
                         <label class="form-label">Wilayah</label>
@@ -38,10 +41,7 @@
                         <select name="target_id" class="form-select" required <?= empty($targets) ? 'disabled' : ''; ?>>
                             <option value="">-- Pilih KRT Match --</option>
                             <?php foreach ($targets as $target): ?>
-                                <option value="<?= (int) $target['id']; ?>">
-                                    [<?= esc($target['kd_assigment']); ?>] <?= esc($target['nm_krt'] ?? '-'); ?>
-                                    <?= ! empty($target['kd_krt']) ? ' - kd_krt ' . esc($target['kd_krt']) : ''; ?>
-                                </option>
+                                <option value="<?= (int) $target['id']; ?>">[<?= esc($target['kd_assigment']); ?>] <?= esc($target['nm_krt'] ?? '-'); ?></option>
                             <?php endforeach; ?>
                         </select>
                         <?php if (empty($targets)): ?>
@@ -50,7 +50,7 @@
                     </div>
                 </div>
 
-                <div class="card-footer text-end bg-light">
+                <div class="card-footer text-end">
                     <div class="d-flex">
                         <a href="<?= base_url('/assigment'); ?>" class="btn btn-link">Batal</a>
                         <button type="submit" class="btn btn-success ms-auto" <?= empty($targets) ? 'disabled' : ''; ?>>

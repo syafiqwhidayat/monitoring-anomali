@@ -1,15 +1,24 @@
 <?= $this->extend('layout/template'); ?>
 
 <?= $this->section('content'); ?>
-<div class="container">
-    <div class="card card-body">
-        <h1>Manajemen Anomali</h1>
+<div class="container-xl">
+    <div class="page-header d-print-none mb-3">
+        <h2 class="page-title">Manajemen Anomali</h2>
     </div>
 
     <!-- filter -->
-    <div class="card card-body">
-        <div class="hr-text hr-text-left fs-5 mb-3">Filter Anomali</div>
-        <div class="mb-3">
+    <div class="card mb-3 shadow-sm">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <div>
+                <h3 class="card-title mb-0">Filter Anomali</h3>
+                <div class="text-muted small">Saring daftar anomali</div>
+            </div>
+            <button class="btn btn-sm btn-outline-secondary d-md-none app-filter-toggle" type="button" data-bs-toggle="collapse" data-bs-target="#filterBodyManajAnom" aria-expanded="false" aria-controls="filterBodyManajAnom">
+                <i class="bi bi-funnel me-1"></i>Tampilkan Filter
+            </button>
+        </div>
+        <div id="filterBodyManajAnom" class="collapse app-filter-collapse">
+        <div class="card-body">
             <form action="<?= base_url('/manajemen-anomali/list') ?>" method="get">
                 <div class="row g-3">
                     <div class="col-md-5">
@@ -33,16 +42,14 @@
 
                     <div class="col-md-2 d-flex align-items-end">
                         <button type="submit" class="btn btn-primary w-100" id="tombolFilterEdit">
-                            <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-filter" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
-                                <path stroke="none" d="M0 0h24v24H0z" fill="none" />
-                                <path d="M4 4h16v2.172a2 2 0 0 1 -.586 1.414l-4.414 4.414v7l-4 2v-8.5l-4.414 -4.414a2 2 0 0 1 -.586 -1.414v-2.172z" />
-                            </svg>
-                            Terapkan
+                            <i class="bi bi-funnel me-1"></i>Terapkan
                         </button>
                     </div>
                 </div>
             </form>
         </div>
+        </div>
+    </div>
     </div>
 
     <!-- Allert Error -->
@@ -82,7 +89,7 @@
     <?php endif; ?>
 
     <!-- ini tabel -->
-    <div class="card card-body">
+    <div class="card shadow-sm">
         <div class="table-responsive">
             <table class="table">
                 <thead>
@@ -91,7 +98,7 @@
                         <th scope="col">Kode Anomali</th>
                         <th scope="col">Flag</th>
                         <th scope="col">Level</th>
-                        <th scope="col">Deskripsi Anmali</th>
+                        <th scope="col">Deskripsi Anomali</th>
                         <th scope="col">Detil Anomali</th>
                         <th scope="col">Aksi</th>
                     </tr>
@@ -102,10 +109,10 @@
                             <th scope="row"><i class="bi <?= ($l['is_show']) ? 'bi-eye-fill text-success' : 'bi-eye-slash-fill text-warning'; ?>"></i></th>
                             <td>
                                 <div class="d-flex justify-content-center">
-                                    <button type=" button" class="btn btn-primary rounded-pill"><?= $l['kode_anomali']; ?></button>
+                                    <span class="badge bg-blue-lt text-blue font-monospace px-2 py-1"><?= $l['kode_anomali']; ?></span>
                                 </div>
                             </td>
-                            <td><button type=" button" class="btn btn-warning p-1 "><i class="fas fa-flag"> <?= $l['flag']; ?> </i></button></td>
+                            <td><span class="badge bg-yellow-lt text-yellow"><i class="fas fa-flag me-1"></i><?= $l['flag']; ?></span></td>
                             <td>
                                 <span class="badge bg-blue-lt">
                                     <?= $l['level_anomali']; ?>
